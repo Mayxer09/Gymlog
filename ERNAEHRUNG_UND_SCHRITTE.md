@@ -34,8 +34,22 @@ Das Repository enthält `optional-photo-ai-worker.js` als Vorlage für einen Clo
 - App öffnen und prüfen, dass bisherige Trainings und die neuen A/B/C-Pläne weiterhin sichtbar sind.
 - Lebensmittel manuell speichern, Tagesbilanz prüfen, Favoriten hinzufügen, wiederverwenden und löschen.
 - Einen echten Barcode scannen. Wenn Kamera nicht startet: Berechtigung prüfen und Barcode von Hand eintippen.
-- Ein Foto aufnehmen und ohne KI abspeichern. Prüfen, ob Bild beim Tagesprotokoll dauerhaft gesichert wird (der Eintrag speichert es lokal; er wird nicht als Vorschaubild dargestellt).
+- Ein Foto aufnehmen und ohne KI abspeichern. Prüfen, ob Bild beim Tagesprotokoll dauerhaft gesichert wird (der Eintrag speichert es lokal und zeigt eine kleine Vorschau im Tagebuch).
 - Schritte manuell eingeben und nach App-Neustart überprüfen.
 - Ziele ändern und JSON-Backup exportieren/importieren.
 - Bei eingerichtetem Backend Foto-KI ausdrücklich testen; ohne Backend ist diese Schaltfläche nur eine erklärte Einrichtungsoption.
 - Auf iPhone die App nach Deployment komplett schliessen und erneut öffnen, ggf. bei Home-Screen-PWA Aktualisierung abwarten. Der Service-Worker-Cache verwendet eine neue Versionsnummer.
+
+## iPhone Kurzbefehle: Schrittwert in GymLog übertragen (konkret)
+1. Öffne die Apple-App **Kurzbefehle** → **+** → neuer Kurzbefehl, Name: `GymLog Schritte`.
+2. Aktion **Health-Messungen suchen** (je nach iOS-Sprache „Gesundheitsdaten suchen“ / „Find Health Samples“). Filtere **Typ = Schritte** und **Startdatum = Heute**. Wenn die App um Zugriff auf Health bittet, erlaube nur das Lesen von Schritten.
+3. Füge die Aktion **Statistik berechnen** / **Calculate Statistics** hinzu und wähle **Summe**. Verwende als Eingabe die Schrittwerte der vorherigen Aktion, nicht bloss die Anzahl der Messungen.
+4. Aktion **In Zwischenablage kopieren** → Ergebnis der Summe übergeben.
+5. Führe den Kurzbefehl aus, öffne GymLog → Ernährung → **Aus Zwischenablage**. Der Wert wird für den ausgewählten Tag gespeichert.
+
+Hinweis: Die genauen Aktionsnamen können je nach iOS-Version etwas abweichen. Für einen realistischen Tageswert müssen **nur heutige Schritte** summiert werden. Bei mehreren Datenquellen können sich Überschneidungen ergeben; mit ausschliesslich iPhone ist das gewöhnlich einfacher. Der Kurzbefehl kann in der App „Kurzbefehle“ an deinen Home-Bildschirm angeheftet werden. Eine täglich geplante Automation kann das Kopieren auslösen, die Daten werden aber erst durch das Einfügen in GymLog übernommen.
+
+## Laufband im Trainingsplan
+Ab diesem Update enthalten **Plan A, B und C** sowie neue Pläne am Anfang **Laufband** mit eigenen Feldern für **Stufe** und **Minuten**. Standardstart: **Stufe 5,5 / 10 Minuten**; ändere die Werte über den Bearbeiten-Stift im Plan oder während des Trainings. Cardio wird separat von Kraftgewichten, Volumen und e1RM erfasst. Unter „Fortschritt“ kannst du den Verlauf der Stufe und Dauer ansehen.
+
+**Vorherige Trainingsdaten werden nicht gelöscht.** Eine vorhandene alte Laufband-Übung vom Typ „Gewicht“ mit Trainingseinträgen wird nicht überschrieben; dafür wird eine separate Cardio-Übung `Laufband (Stufe/Minuten)` verwendet. Exporte enthalten die neuen CSV-Spalten `Stufe` und `Minuten`.

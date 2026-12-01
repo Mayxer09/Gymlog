@@ -49,3 +49,6 @@ Trainingsdaten werden lokal im Browser/auf dem Gerät gespeichert. Für Gerätew
 Die genaue Anleitung steht in [ERNAEHRUNG_UND_SCHRITTE.md](ERNAEHRUNG_UND_SCHRITTE.md).
 
 **Vor einem Update:** In GymLog unter *Mehr → JSON Backup* die lokalen Trainingsdaten sichern. Eine App-Aktualisierung verändert die vorhandenen Einträge im Code nicht, ein Geräte-/Browserspeicherverlust kann sie aber löschen.
+
+## Cardio / Laufband
+Die Pläne beginnen mit **Laufband (Stufe + Minuten)**, standardmässig 5,5 / 10 Minuten. Im Trainingsprotokoll werden Stufe und Minuten unabhängig von Gewicht und Wiederholungen gespeichert, inklusive eigenem Verlauf.
