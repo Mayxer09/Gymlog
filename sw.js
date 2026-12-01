@@ -1,7 +1,9 @@
-const CACHE='gymlog-red-v1';
+const CACHE='gymlog-red-v3';
 const ASSETS=[
   './',
   './index.html',
+  './gym-enhancements.js',
+  './gym-enhancements.css',
   './manifest.webmanifest',
   './favicon.png',
   './apple-touch-icon.png',
