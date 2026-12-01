@@ -61,8 +61,8 @@
     .seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#120508;border:1px solid var(--line);padding:5px;border-radius:13px}.seg button{border:0;border-radius:9px;background:transparent;color:var(--muted);padding:8px;font-weight:800}.seg button.active{background:var(--panel2);color:var(--text)}
     @media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}.modal{border-radius:26px;margin-bottom:24px}.modal-wrap{align-items:center}.bottomnav{left:50%;right:auto;transform:translateX(-50%);width:520px;border:1px solid var(--line);border-radius:18px 18px 0 0}}
   </style>
-  <link rel="stylesheet" href="gym-enhancements.css?v=20261201" />
-  <link rel="stylesheet" href="gym-nutrition.css?v=20261201" />
+  <link rel="stylesheet" href="gym-enhancements.css?v=20261201-2" />
+  <link rel="stylesheet" href="gym-nutrition.css?v=20261201-2" />
 </head>
 <body>
 <div class="app">
@@ -279,7 +279,7 @@ window.GymLogBridge={getState:()=>state,save,renderAll,renderWorkoutEntries,rend
 load().then(()=>{window.GymLogBridge.ready=true;document.dispatchEvent(new Event('gymlog-ready'))});
 })();
 </script>
-  <script src="gym-enhancements.js?v=20261201" defer></script>
-  <script src="gym-nutrition.js?v=20261201" defer></script>
+  <script src="gym-enhancements.js?v=20261201-2" defer></script>
+  <script src="gym-nutrition.js?v=20261201-2" defer></script>
 </body>
 </html>
