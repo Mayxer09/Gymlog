@@ -38,3 +38,14 @@ Das rote GymLog-Logo wird als App-Icon verwendet.
 
 ## Daten
 Trainingsdaten werden lokal im Browser/auf dem Gerät gespeichert. Für Gerätewechsel oder als Sicherheit regelmäßig ein JSON-Backup aus GymLog exportieren.
+
+## Neue Funktionen (Dezember 2026)
+- Trainingspläne A/B/C, eigene Pläne und Alternativübungen bei besetzten Geräten.
+- Neue Fortschrittsgrafiken mit Datumsabständen und erklärbarem e1RM.
+- **Ernährung:** Barcode-Scanner, Open Food Facts, Mahlzeitenfotos, manuelle Einträge, Favoriten und Tagesbilanz.
+- **Schritte:** Manuell oder per Apple Kurzbefehle/Zwischenablage aus iPhone Health übertragen.
+- **Optionale Foto-KI:** Eigener sicherer Cloudflare-Worker notwendig, nicht automatisch eingeschaltet.
+
+Die genaue Anleitung steht in [ERNAEHRUNG_UND_SCHRITTE.md](ERNAEHRUNG_UND_SCHRITTE.md).
+
+**Vor einem Update:** In GymLog unter *Mehr → JSON Backup* die lokalen Trainingsdaten sichern. Eine App-Aktualisierung verändert die vorhandenen Einträge im Code nicht, ein Geräte-/Browserspeicherverlust kann sie aber löschen.
