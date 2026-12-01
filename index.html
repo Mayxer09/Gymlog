@@ -61,6 +61,7 @@
     .seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#120508;border:1px solid var(--line);padding:5px;border-radius:13px}.seg button{border:0;border-radius:9px;background:transparent;color:var(--muted);padding:8px;font-weight:800}.seg button.active{background:var(--panel2);color:var(--text)}
     @media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}.modal{border-radius:26px;margin-bottom:24px}.modal-wrap{align-items:center}.bottomnav{left:50%;right:auto;transform:translateX(-50%);width:520px;border:1px solid var(--line);border-radius:18px 18px 0 0}}
   </style>
+  <link rel="stylesheet" href="gym-enhancements.css?v=20261201" />
 </head>
 <body>
 <div class="app">
@@ -259,7 +260,7 @@ $('#manageExercisesBtn').onclick=()=>{$('#manageExercisesModal').classList.add('
 function renderManageExercises(){$('#manageExercisesList').innerHTML=state.exercises.length?state.exercises.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(e=>`<div class="card" style="padding:12px"><div class="row between"><div><b>${esc(e.name)}</b><div class="small">${e.type==='bodyweight'?'Körpergewicht':'Gewicht'} · ${e.repMin}–${e.repMax} Wdh.${e.unilateral?' · L/R':''}</div></div><div class="row"><button class="xbtn" data-edit-ex="${e.id}">✎</button><button class="xbtn" data-del-ex="${e.id}">✕</button></div></div></div>`).join(''):'<div class="empty">Keine Übungen vorhanden.</div>';$$('[data-edit-ex]').forEach(b=>b.onclick=()=>openExerciseForm(b.dataset.editEx));$$('[data-del-ex]').forEach(b=>b.onclick=()=>{const used=state.workouts.some(w=>w.entries.some(en=>en.exerciseId===b.dataset.delEx));if(used){toast('Übung ist im Verlauf und kann nicht gelöscht werden');return}if(confirm('Übung löschen?')){state.exercises=state.exercises.filter(e=>e.id!==b.dataset.delEx);save();renderManageExercises();renderAll()}})}
 $('#newExerciseBtn').onclick=()=>openExerciseForm();
 function openExerciseForm(id=null){const e=id?exerciseById(id):null;$('#exerciseFormTitle').textContent=e?'Übung bearbeiten':'Neue Übung';$('#exerciseEditId').value=e?.id||'';$('#exerciseName').value=e?.name||'';$('#exerciseType').value=e?.type||'weight';$('#repMin').value=e?.repMin??8;$('#repMax').value=e?.repMax??12;$('#exerciseUnilateral').checked=!!e?.unilateral;$('#exerciseFormModal').classList.add('open')}
-$('#saveExerciseBtn').onclick=()=>{const name=$('#exerciseName').value.trim(),min=+$(' #repMin'.trim()).value,max=+$(' #repMax'.trim()).value;if(!name){toast('Name fehlt');return}if(min<1||max<min){toast('Zielbereich prüfen');return}const id=$('#exerciseEditId').value;const data={id:id||uid(),name,type:$('#exerciseType').value,repMin:min,repMax:max,unilateral:$('#exerciseUnilateral').checked};if(id){const i=state.exercises.findIndex(e=>e.id===id);state.exercises[i]=data}else state.exercises.push(data);save();close('exerciseFormModal');renderManageExercises();renderAll();if(state.activeWorkout)openExercisePicker();toast('Übung gespeichert')};
+$('#saveExerciseBtn').onclick=()=>{const name=$('#exerciseName').value.trim(),min=+$(' #repMin'.trim()).value,max=+$(' #repMax'.trim()).value;if(!name){toast('Name fehlt');return}if(min<1||max<min){toast('Zielbereich prüfen');return}const id=$('#exerciseEditId').value;const data={...(id?exerciseById(id):{}),id:id||uid(),name,type:$('#exerciseType').value,repMin:min,repMax:max,unilateral:$('#exerciseUnilateral').checked};if(id){const i=state.exercises.findIndex(e=>e.id===id);state.exercises[i]=data}else state.exercises.push(data);save();close('exerciseFormModal');renderManageExercises();renderAll();if(state.activeWorkout)openExercisePicker();toast('Übung gespeichert')};
 
 function download(name,type,text){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('#exportJsonBtn').onclick=()=>download('gymlog-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json',JSON.stringify(state,null,2));
@@ -272,8 +273,10 @@ $('#installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prom
 function setInstallHelp(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(ios){$('#installHelp').textContent='iPhone/iPad: In Safari auf Teilen → „Zum Home-Bildschirm“ tippen. Danach startet GymLog wie eine App.';$('#installTip').textContent='iPhone: Safari → Teilen → „Zum Home-Bildschirm“, damit der Tracker wie eine App läuft.';$('#installTip').classList.add('show')}else{$('#installHelp').textContent='Im Browser „App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen. Danach funktioniert GymLog auch offline.'}}
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-load();
+window.GymLogBridge={getState:()=>state,save,renderAll,renderWorkoutEntries,renderWorkout,nav,uid,blankSet,ready:false};
+load().then(()=>{window.GymLogBridge.ready=true;document.dispatchEvent(new Event('gymlog-ready'))});
 })();
 </script>
+  <script src="gym-enhancements.js?v=20261201" defer></script>
 </body>
 </html>
