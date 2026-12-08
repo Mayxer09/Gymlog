@@ -13,7 +13,7 @@ const presets=[
 {name:'Plan C – Oberkörper & Bauch',items:[
 ['Brustpresse',3,'8–12','59–61 kg'],['Latzug',3,'8–12','59–61 kg'],['Beinpresse',3,'10–15','leicht testen'],['Beinbeuger',2,'10–15','leicht testen'],['Seitenhebmaschine (einseitig)',2,'10–15','75–80 kg'],['Kabelzug Bizeps',3,'8–12','22–27 kg'],['Kabelzug Trizeps',3,'10–15','27–32 kg'],['Bauchmuskelmaschine',2,'10–15','75–80 kg']]}
 ];
-let selected='',metric='weight';
+let selected='',metric='weight',modeFilter='all';
 const isCardioName=name=>norm(name).startsWith('laufband');
 const treadmillItem=(name='Laufband')=>({name,sets:1,reps:'10 Minuten',hint:'Stufe 5,5 · 10 Minuten',level:5.5,minutes:10});
 function state(){
@@ -118,7 +118,23 @@ $('#gl-start').onclick=async()=>{if(s.activeWorkout){alert('Du hast bereits ein 
 }
 function open(){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='gl-plans'));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.nav==='gl-plans'));show()}
 function swap(id){const s=state(),entry=s.activeWorkout?.entries.find(e=>e.id===id);if(!entry)return;const name=entry.exerciseSnapshot?.name||s.exercises.find(x=>x.id===entry.exerciseId)?.name,alt=library.find(x=>norm(x[0])===norm(name))?.[3]||'';const chosen=prompt('Gerät besetzt? Ersatzübung nur für dieses Training (Vorschlag: '+alt+'):',alt);if(!chosen?.trim())return;const e=ensure(chosen.trim());if(entry.sets.some(x=>x.done)){alert('Für diese Übung sind schon Sätze abgeschlossen. Füge die Alternative über „Übung hinzufügen“ hinzu, damit die Daten nicht verloren gehen.');return;}entry.exerciseId=e.id;entry.exerciseSnapshot={...e};entry.unilateral=!!e.unilateral;entry.sets=entry.sets.map(()=>G().blankSet());G().save();G().renderWorkoutEntries()}
-function live(){document.querySelectorAll('#workoutExercises [data-entry]').forEach(c=>{if(c.querySelector('.gl-livebuttons'))return;const entry=state().activeWorkout?.entries.find(e=>e.id===c.dataset.entry),name=entry?.exerciseSnapshot?.name||'';const d=document.createElement('div');d.className='gl-livebuttons';d.innerHTML='<button class="gl-small" data-guide="'+esc(name)+'">ⓘ Anleitung</button><button class="gl-small" data-swap="'+esc(c.dataset.entry)+'">⇄ Besetzt</button>';c.append(d);d.querySelector('[data-guide]').onclick=()=>guide(name);d.querySelector('[data-swap]').onclick=()=>swap(c.dataset.entry)})}
+function live(){
+ document.querySelectorAll('#workoutExercises [data-entry]').forEach(c=>{
+  if(c.querySelector('.gl-livebuttons'))return;
+  const entry=state().activeWorkout?.entries.find(e=>e.id===c.dataset.entry);
+  if(!entry)return;
+  const name=state().exercises.find(e=>e.id===entry.exerciseId)?.name||entry.exerciseSnapshot?.name||'';
+  const meta=catalog?.find(name);
+  const preview=document.createElement('div');preview.className='gl-live-preview';
+  preview.innerHTML='<div class="gl-live-art">'+illustration(name)+'</div><div><b>Trainierte Muskeln</b><p>'+esc(meta?.primary||'Individuell')+'</p><small>Weitere: '+esc(meta?.secondary||'—')+'</small></div>';
+  const heading=c.querySelector('.row.between');if(heading)heading.after(preview);
+  const actions=document.createElement('div');actions.className='gl-livebuttons';
+  actions.innerHTML='<button class="gl-small" data-guide="'+esc(name)+'">ⓘ Ausführung</button><button class="gl-small" data-swap="'+esc(c.dataset.entry)+'">⇄ Gerät besetzt</button>';
+  c.append(actions);
+  actions.querySelector('[data-guide]').onclick=()=>guide(name);
+  actions.querySelector('[data-swap]').onclick=()=>swap(c.dataset.entry);
+ });
+}
 function graph(){
  const box=$('#gl-graph');if(!box)return;
  const s=state(),id=$('#progressExercise')?.value,ex=s.exercises.find(e=>e.id===id);
@@ -127,7 +143,7 @@ function graph(){
  for(const w of s.workouts){
   const entry=w.entries?.find(e=>e.exerciseId===id),date=new Date(w.start).getTime();
   if(!Number.isFinite(date)||!entry)continue;
-  const reps=x=>ex.unilateral?Math.min(+x.repsL||0,+x.repsR||0):+x.reps||0;
+  const unilateral=entry.unilateral??ex.unilateral;const reps=x=>unilateral?Math.min(+x.repsL||0,+x.repsR||0):+x.reps||0;
   const sets=(entry.sets||[]).filter(x=>x.done&&(cardio?(x.level!==''&&x.level!=null&&+x.level>=0&&+x.minutes>0):(+x.w>0&&reps(x)>0)));
   if(!sets.length)continue;
   if(cardio){
@@ -135,16 +151,16 @@ function graph(){
    points.push({date,level:+best.level,minutes:+best.minutes});
   }else{
    const best=[...sets].sort((a,b)=>(+b.w)-(+a.w)||reps(b)-reps(a))[0];
-   points.push({date,weight:+best.w,reps:reps(best),volume:sets.reduce((n,x)=>n+(+x.w)*(ex.unilateral?(+x.repsL||0)+(+x.repsR||0):reps(x)),0),e1rm:Math.max(0,...sets.filter(x=>reps(x)<=12).map(x=>(+x.w)*(1+reps(x)/30)))});
+   points.push({date,unilateral,weight:+best.w,reps:reps(best),volume:sets.reduce((n,x)=>n+(+x.w)*(unilateral?(+x.repsL||0)+(+x.repsR||0):reps(x)),0),e1rm:Math.max(0,...sets.filter(x=>reps(x)<=12).map(x=>(+x.w)*(1+reps(x)/30)))});
   }
  }
  points.sort((a,b)=>a.date-b.date);
  const labels=cardio?{level:'Stufe',minutes:'Dauer (Min.)'}:{weight:'Trainingsgewicht',reps:'Wiederholungen',volume:'Trainingsvolumen',e1rm:'e1RM-Schätzung'};
  if(!Object.keys(labels).includes(metric))metric=cardio?'level':'weight';
- box.innerHTML='<div class="gl-actions">'+Object.keys(labels).map(k=>'<button class="gl-small '+(metric===k?'active':'')+'" data-chart="'+k+'">'+labels[k]+'</button>').join('')+'</div>'+(cardio?'':'<button class="gl-small" id="gl-e1help">Was ist e1RM?</button>')+'<div id="gl-graphcanvas"></div><p class="small">Zeitachse mit tatsächlichen Tagen. '+(cardio?'Die Stufe ist nur auf vergleichbaren Laufbändern aussagekräftig.':'Maschinengewichte nur an derselben Maschine vergleichen.')+'</p>';
- box.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{metric=b.dataset.chart;graph()});
+ box.innerHTML=(cardio?'':'<label class="field"><span class="small">Ausführung vergleichen</span><select class="input" id="gl-mode-filter"><option value="all" '+(modeFilter==='all'?'selected':'')+'>Alle (nicht direkt vergleichbar)</option><option value="both" '+(modeFilter==='both'?'selected':'')+'>Beidseitig</option><option value="single" '+(modeFilter==='single'?'selected':'')+'>Einseitig (links/rechts)</option></select></label>')+'<div class="gl-actions">'+Object.keys(labels).map(k=>'<button class="gl-small '+(metric===k?'active':'')+'" data-chart="'+k+'">'+labels[k]+'</button>').join('')+'</div>'+(cardio?'':'<button class="gl-small" id="gl-e1help">Was ist e1RM?</button>')+'<div id="gl-graphcanvas"></div><p class="small">Zeitachse mit tatsächlichen Tagen. '+(cardio?'Die Stufe ist nur auf vergleichbaren Laufbändern aussagekräftig.':'Maschinengewichte nur an derselben Maschine vergleichen.')+'</p>';
+ box.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{metric=b.dataset.chart;graph()});const modeSelect=$('#gl-mode-filter');if(modeSelect)modeSelect.onchange=e=>{modeFilter=e.target.value;graph()};
  if(!cardio)$('#gl-e1help').onclick=()=>alert('e1RM = geschätztes Maximum für 1 Wiederholung nach Epley: Gewicht × (1 + Wdh./30). Beispiel: 60 kg × 10 = 80 kg Schätzwert. Keine tatsächlich gemessene Maximalleistung.');
- const data=points.filter(p=>metric!=='e1rm'||p.e1rm>0);
+ const data=points.filter(p=>(cardio||modeFilter==='all'||(p.unilateral?'single':'both')===modeFilter)&&(metric!=='e1rm'||p.e1rm>0));
  if(!data.length){$('#gl-graphcanvas').textContent='Noch keine Daten';return;}
  const W=600,H=270,L=58,T=20,R=17,B=46,from=data[0].date,to=data.at(-1).date;
  const max=Math.max(1,...data.map(p=>p[metric]))*1.1;
