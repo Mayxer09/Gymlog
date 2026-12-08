@@ -46,7 +46,7 @@
     .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:var(--muted);font-weight:700}.input{width:100%;background:#120508;color:var(--text);border:1px solid var(--line);border-radius:13px;padding:12px 13px;outline:none}.input:focus{border-color:var(--accent2)}
     .workout-head{position:sticky;top:0;z-index:15;background:linear-gradient(var(--bg) 75%,transparent);padding-bottom:12px}.timer{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:900}
     .exercise-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:15px;margin-bottom:14px}.exercise-card h3{margin:0;font-size:17px}.exercise-sub{font-size:12px;color:var(--muted);margin-top:4px}
-    .sethead,.setrow{display:grid;grid-template-columns:34px 1fr 1fr 70px 36px;gap:7px;align-items:center}.sethead.unilateral,.setrow.unilateral{grid-template-columns:34px .9fr .8fr .8fr 62px 34px}.sethead.cardio,.setrow.cardio{grid-template-columns:34px 1fr 1fr 36px}
+    .sethead,.setrow{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 36px;gap:7px;align-items:center}.sethead.unilateral,.setrow.unilateral{grid-template-columns:28px minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) 34px}.sethead.cardio,.setrow.cardio{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 36px}.exercise-note{margin-top:12px}.exercise-note textarea{min-height:55px}.mode-choice{margin:12px 0 0}.mode-choice select{max-width:250px;padding:9px}
     .sethead{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;margin:14px 0 6px}.setrow{margin-bottom:7px}.setnum{font-weight:900;color:var(--muted);text-align:center}.setrow input{min-width:0;text-align:center;padding:10px 5px}
     .done-set{background:rgba(255,36,59,.10);border-color:rgba(255,36,59,.30)!important}.check{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#120508;color:var(--muted);font-weight:900}.check.checked{background:var(--accent);color:#fff3f5;border-color:var(--accent)}
     .xbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#18080c;color:#c9a1a8}.pr{font-size:11px;color:#4b0914;background:var(--warn);padding:3px 7px;border-radius:999px;font-weight:900;display:inline-block;margin-left:6px}
@@ -156,7 +156,7 @@
   <div class="field"><label>Name</label><input class="input" id="exerciseName" placeholder="z.B. Brustpresse"></div>
   <div class="field"><label>Typ</label><select class="input" id="exerciseType"><option value="weight">Gewicht</option><option value="bodyweight">Körpergewicht</option><option value="cardio">Cardio / Laufband (Stufe & Minuten)</option></select></div>
   <div class="row"><div class="field grow"><label>Ziel Wdh. min.</label><input class="input" id="repMin" type="number" min="1" value="8"></div><div class="field grow"><label>Ziel Wdh. max.</label><input class="input" id="repMax" type="number" min="1" value="12"></div></div>
-  <label class="toggle" style="margin:6px 0 18px"><input type="checkbox" id="exerciseUnilateral"><span>Links / rechts getrennt erfassen</span></label>
+  <label class="toggle" style="margin:6px 0 18px"><input type="checkbox" id="exerciseUnilateral"><span>Standardmässig links/rechts (im Training umstellbar)</span></label>
   <button class="btn primary full" id="saveExerciseBtn">Übung speichern</button>
 </div></div>
 <div class="modal-wrap" id="manageExercisesModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übungsbibliothek</h2><button class="xbtn" data-close="manageExercisesModal">✕</button></div><div id="manageExercisesList"></div><button class="btn primary full" id="newExerciseBtn">＋ Neue Übung</button></div></div>
@@ -223,15 +223,33 @@ $('#startBtn').addEventListener('click',()=>{if(!state.activeWorkout){state.acti
 function renderWorkout(){const w=state.activeWorkout;if(!w){$('#workoutExercises').innerHTML='';clearInterval(timerHandle);return}$('#workoutNote').value=w.note||'';renderWorkoutEntries();startTimer()}
 function startTimer(){clearInterval(timerHandle);const tick=()=>{if(!state.activeWorkout)return;let s=Math.floor((Date.now()-new Date(state.activeWorkout.start))/1000),m=Math.floor(s/60),h=Math.floor(m/60);$('#timer').textContent=(h?String(h).padStart(2,'0')+':':'')+String(m%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};tick();timerHandle=setInterval(tick,1000)}
 function renderWorkoutEntries(){const w=state.activeWorkout;if(!w)return;$('#workoutExercises').innerHTML=w.entries.length?w.entries.map(entryHtml).join(''):'<div class="empty" style="margin-bottom:12px">Füge deine erste Übung hinzu.</div>';bindEntryEvents()}
-function entryHtml(entry,idx){const ex=state.exercises.find(x=>x.id===entry.exerciseId)||entry.exerciseSnapshot;const prev=getPreviousPerformance(ex.id,wStart());let bestPrev=prev?bestSet(prev.sets,ex):null;return `<div class="exercise-card" data-entry="${entry.id}">
- <div class="row between"><div><h3>${esc(ex.name)}<span class="pr" style="display:none" data-pr>PR</span></h3><div class="exercise-sub">${ex.type==='cardio'?'Cardio · Stufe und Minuten erfassen':`Ziel ${ex.repMin}–${ex.repMax} Wdh.${ex.type==='bodyweight'?' · Körpergewicht':''}${ex.unilateral?' · links/rechts':''}`}</div></div><button class="xbtn" data-remove-entry>✕</button></div>
- ${prev?`<div class="previous">Letztes Mal: ${prev.sets.filter(s=>s.done).map(s=>setLabel(s,ex)).join(' · ')||'–'}${ex.type!=='cardio'&&bestPrev?`<br>Bestes e1RM: ${fmtKg(calcE1RM(bestPrev,ex))}`:''}</div>`:''}
- <div class="sethead ${ex.type==='cardio'?'cardio':ex.unilateral?'unilateral':''}">${ex.type==='cardio'?'<span>Nr.</span><span>Stufe</span><span>Minuten</span><span></span>':ex.unilateral?'<span>Satz</span><span>'+weightLabel(ex)+'</span><span>Links</span><span>Rechts</span><span>RIR</span><span></span>':'<span>Satz</span><span>'+weightLabel(ex)+'</span><span>Wdh.</span><span>RIR</span><span></span>'}</div>
- <div class="sets">${entry.sets.map((s,i)=>setRowHtml(s,i,ex)).join('')}</div>
- <button class="btn ghost smallbtn" data-add-set>＋ Satz</button>
- </div>`}
+function sessionExercise(entry){
+ const ex=state.exercises.find(x=>x.id===entry.exerciseId)||entry.exerciseSnapshot||{id:entry.exerciseId,name:'Unbekannte Übung',type:'weight',repMin:8,repMax:12,unilateral:false};
+ return {...ex,unilateral:entry.unilateral??ex.unilateral??false};
+}
+function entryHtml(entry,idx){
+ const ex=sessionExercise(entry),prev=getPreviousPerformance(ex.id,wStart(),ex.unilateral),prevEx=prev?sessionExercise(prev):ex;
+ const bestPrev=prev?bestSet(prev.sets,prevEx):null;
+ const catalog=window.GymExerciseCatalog?.find(ex.name);
+ const primary=catalog?.primary||'Muskelgruppe individuell';
+ return `<div class="exercise-card" data-entry="${esc(entry.id)}">
+  <div class="row between"><div><h3>${esc(ex.name)}<span class="pr" style="display:none" data-pr>PR</span></h3><div class="exercise-sub">${ex.type==='cardio'?'Cardio · Stufe und Minuten':`Ziel ${ex.repMin}–${ex.repMax} Wdh. · ${esc(primary)}`}</div></div><button class="xbtn" data-remove-entry title="Übung entfernen">✕</button></div>
+  ${ex.type!=='cardio'?`<div class="mode-choice field"><label>Ausführung</label><select class="input" data-side-mode aria-label="Ausführung wählen"><option value="both" ${!ex.unilateral?'selected':''}>Beidseitig / gleichzeitig</option><option value="single" ${ex.unilateral?'selected':''}>Einseitig – links/rechts</option></select></div>`:''}
+  ${prev?`<div class="previous">Letztes Mal (${prevEx.unilateral?'einseitig':'beidseitig'}): ${prev.sets.filter(x=>x.done).map(x=>setLabel(x,prevEx)).join(' · ')||'–'}${prev.note?`<br>Gerät: ${esc(prev.note)}`:''}${ex.type!=='cardio'&&bestPrev?`<br>Bestes e1RM (Schätzwert): ${fmtKg(calcE1RM(bestPrev,prevEx))}`:''}</div>`:''}
+  <div class="sethead ${ex.type==='cardio'?'cardio':ex.unilateral?'unilateral':''}">${ex.type==='cardio'?'<span>Nr.</span><span>Stufe</span><span>Min.</span><span></span>':ex.unilateral?`<span>Satz</span><span>${weightLabel(ex)}</span><span>Links</span><span>Rechts</span><span></span>`:`<span>Satz</span><span>${weightLabel(ex)}</span><span>Wdh.</span><span></span>`}</div>
+  <div class="sets">${entry.sets.map((set,i)=>setRowHtml(set,i,ex)).join('')}</div>
+  <button class="btn ghost smallbtn" data-add-set>＋ Satz</button>
+  <div class="exercise-note field"><label>Geräte-Einstellung / Notiz</label><textarea class="input" rows="2" data-entry-note placeholder="z.B. Sitzstufe 4, Polster 3, Griffposition 2">${esc(entry.note??prev?.note??'')}</textarea></div>
+ </div>`;
+}
 function weightLabel(ex){return ex.type==='bodyweight'?'Zusatz kg':ex.type==='cardio'?'Stufe':'kg'}
-function setRowHtml(s,i,ex){if(ex.type==='cardio')return `<div class="setrow cardio ${s.done?'done-set':''}" data-set="${s.id}"><div class="setnum">${i+1}</div><input class="input" aria-label="Stufe" data-k="level" type="number" min="0" max="30" step="0.1" value="${s.level??''}"><input class="input" aria-label="Minuten" data-k="minutes" type="number" min="0" max="600" step="1" value="${s.minutes??''}"><button class="check ${s.done?'checked':''}" data-check>✓</button></div>`;if(ex.unilateral)return `<div class="setrow unilateral ${s.done?'done-set':''}" data-set="${s.id}"><div class="setnum">${i+1}</div><input class="input" data-k="w" type="number" step="0.5" value="${s.w??''}"><input class="input" data-k="repsL" type="number" min="0" value="${s.repsL??''}"><input class="input" data-k="repsR" type="number" min="0" value="${s.repsR??''}"><input class="input" data-k="rir" type="number" min="0" max="10" value="${s.rir??''}"><button class="check ${s.done?'checked':''}" data-check>✓</button></div>`;return `<div class="setrow ${s.done?'done-set':''}" data-set="${s.id}"><div class="setnum">${i+1}</div><input class="input" data-k="w" type="number" step="0.5" value="${s.w??''}"><input class="input" data-k="reps" type="number" min="0" value="${s.reps??''}"><input class="input" data-k="rir" type="number" min="0" max="10" value="${s.rir??''}"><button class="check ${s.done?'checked':''}" data-check>✓</button></div>`}
+function setRowHtml(s,i,ex){
+ const done=s.done?'done-set':'';
+ const box=(field,label,val,step='1')=>`<input class="input" aria-label="${label}" data-k="${field}" type="number" min="0" step="${step}" value="${esc(val??'')}">`;
+ if(ex.type==='cardio')return `<div class="setrow cardio ${done}" data-set="${esc(s.id)}"><div class="setnum">${i+1}</div>${box('level','Stufe',s.level,'0.1')}${box('minutes','Minuten',s.minutes)}<button class="check ${s.done?'checked':''}" data-check>✓</button></div>`;
+ if(ex.unilateral)return `<div class="setrow unilateral ${done}" data-set="${esc(s.id)}"><div class="setnum">${i+1}</div>${box('w','Gewicht',s.w,'0.5')}${box('repsL','Links',s.repsL)}${box('repsR','Rechts',s.repsR)}<button class="check ${s.done?'checked':''}" data-check>✓</button></div>`;
+ return `<div class="setrow ${done}" data-set="${esc(s.id)}"><div class="setnum">${i+1}</div>${box('w','Gewicht',s.w,'0.5')}${box('reps','Wiederholungen',s.reps)}<button class="check ${s.done?'checked':''}" data-check>✓</button></div>`;
+}
 function blankSet(){return {id:uid(),w:'',reps:'',repsL:'',repsR:'',level:'',minutes:'',rir:'',done:false,pr:false}}
 function bindEntryEvents(){
  $$('[data-remove-entry]').forEach(b=>b.onclick=()=>{const card=b.closest('[data-entry]');const entry=state.activeWorkout.entries.find(e=>e.id===card.dataset.entry);if(entry.sets.some(s=>s.done||s.w||s.reps||s.repsL||s.repsR||s.level||s.minutes)){if(!confirm('Übung inklusive der eingetragenen Sätze entfernen?'))return}state.activeWorkout.entries=state.activeWorkout.entries.filter(e=>e.id!==card.dataset.entry);save();renderWorkoutEntries()});
