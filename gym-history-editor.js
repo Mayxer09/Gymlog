@@ -62,14 +62,18 @@ function renderEntry(e){
 function render(){
  if(!draft||!overlay)return;
  const body=overlay.querySelector('#gl-history-edit-body');
+ const currentScroll=body.scrollTop;
  body.innerHTML='<div class="gl-history-summary">'+
- '<div class="gl-history-edit-date">'+dateStr(draft.start)+'</div>'+
+ '<div class="gl-history-edit-date">'+dateStr(draft.start)+'</div>'+ 
+ '<p class="small">Korrigiere die Werte. Erst «Änderungen speichern» aktualisiert den Verlauf und die Fortschrittsanzeige.</p>'+
  '<div class="gl-history-fields"><label class="gl-history-label">Trainingsdauer (Min.)<input id="gl-history-duration" type="number" min="1" max="600" step="1" class="input" value="'+esc(draft.durationMinutes??minutesOriginal(draft))+'"></label>'+
  '<button type="button" class="gl-small" id="gl-history-reset-duration">Gemessene Zeit</button></div>'+
  '<label class="gl-history-label">Trainingsnotiz<textarea id="gl-history-workout-note" class="input" rows="2" maxlength="1000">'+esc(draft.note||'')+'</textarea></label></div>'+
  (draft.entries||[]).map(renderEntry).join('')+
  '<div class="gl-history-add-exercise"><label class="gl-history-label">Übung nachtragen<select id="gl-history-add-choice" class="input"><option value="">Übung auswählen…</option>'+options(null)+'</select></label>'+
- '<button type="button" class="btn secondary full" id="gl-history-add">＋ Übung hinzufügen</button></div>';
+ '<button type="button" class="btn secondary full" id="gl-history-add">＋ Übung hinzufügen</button></div>'+ 
+ '<p id="gl-history-edit-error" class="gl-history-edit-error" hidden></p>';
+ body.scrollTop=currentScroll;
  // Input handlers use event delegation; text inputs do not rerender on each keystroke.
 }
 function open(id){
@@ -231,6 +235,7 @@ async function saveDraft(){
  const current=state(),index=current.workouts.findIndex(w=>w.id===draft.id);
  if(index<0){notify('Training nicht mehr gefunden.');return;}
  const original=current.workouts[index];
+ const beforePR=Number(current.totalPRs)||0;
  const preserved=minutesOriginal(original);
  const input=Number(draft.durationMinutes??preserved);
  // If the user requested measured duration, keep the original timestamps.
@@ -250,7 +255,7 @@ async function saveDraft(){
   notifySuccess('Training aktualisiert');
  }catch(err){
   current.workouts[index]=original;
-  current.totalPRs=Math.max(0,(Number(current.totalPRs)||0)-newPR+oldPR);
+  current.totalPRs=beforePR;
   notify('Speichern fehlgeschlagen. Bitte JSON-Backup prüfen.');
  }
 }
