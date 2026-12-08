@@ -132,13 +132,13 @@ function find(name){const key=normalize(canonical(name));return catalog.get(key)
 function svg(name){
  const e=find(name),group=e.group,pose=e.pose;
  const color='#ff536b',base='#dce1e7',equipment='#808995',line='#f6edf1';
- const sitting=['seated','seatpull','seatpush','legpress','legextension','legcurl','crunch','pulldown','pullover','bike','dip'].includes(pose);
- const lying=['lying','incline','pushup'].includes(pose);
+ const sitting=['rotation','seated','seatpull','seatpush','legpress','legextension','legcurl','crunch','pulldown','pullover','bike','dip'].includes(pose);
+ const lying=['lying','incline','pushup','benchbar','inclinebar'].includes(pose);
  const bend=pose==='bendrow';
  const head=sitting?'<circle cx="77" cy="44" r="11"/>':lying?'<circle cx="44" cy="80" r="10"/>':bend?'<circle cx="66" cy="45" r="10"/>':'<circle cx="76" cy="35" r="11"/>';
  let body='';
  if(sitting){
-  body=pose==='legpress'?'<path d="M56 52L89 92L130 91L161 72M89 92L101 122M58 65L79 83L112 75"/>':pose==='legextension'?'<path d="M75 58L88 97L135 95L164 91M88 97L114 123M81 71L111 82L133 73"/>':pose==='legcurl'?'<path d="M75 58L90 100L125 103L132 75M90 100L109 121M80 67L105 83L127 68"/>':pose==='pulldown'?'<path d="M76 56L88 100L122 103L143 121M88 100L108 119M78 66L62 38L64 20M82 65L101 38L98 20"/>':pose==='seatpull'?'<path d="M75 58L88 100L123 101L142 119M88 100L111 119M77 69L109 77L134 60M81 69L117 91L141 85"/>':'<path d="M75 58L90 101L122 102L143 119M90 101L112 119M82 70L101 83L133 70M82 70L108 67L134 59"/>';
+  body=pose==='rotation'?'<path d="M77 58L105 83L122 104L145 120M105 83L81 121M88 66L111 58L139 71M85 66L119 74L144 58"/>':pose==='legpress'?'<path d="M56 52L89 92L130 91L161 72M89 92L101 122M58 65L79 83L112 75"/>':pose==='legextension'?'<path d="M75 58L88 97L135 95L164 91M88 97L114 123M81 71L111 82L133 73"/>':pose==='legcurl'?'<path d="M75 58L90 100L125 103L132 75M90 100L109 121M80 67L105 83L127 68"/>':pose==='pulldown'?'<path d="M76 56L88 100L122 103L143 121M88 100L108 119M78 66L62 38L64 20M82 65L101 38L98 20"/>':pose==='seatpull'?'<path d="M75 58L88 100L123 101L142 119M88 100L111 119M77 69L109 77L134 60M81 69L117 91L141 85"/>':'<path d="M75 58L90 101L122 102L143 119M90 101L112 119M82 70L101 83L133 70M82 70L108 67L134 59"/>';
  }else if(lying){
   body=pose==='pushup'?'<path d="M52 83L104 77L152 96M90 78L111 116M63 82L63 115"/>':
   '<path d="M56 83L107 80L155 85M85 82L88 115M109 82L140 110M84 82L79 47L83 28"/>';
@@ -155,7 +155,7 @@ function svg(name){
  const equip=e.equip==='machine'?'<path d="M151 22V120M162 22V120M151 22H162M143 120H172M148 52H167M148 70H167" />':
   e.equip==='cable'?'<path d="M157 22V122M145 22H169M145 122H169M157 31L117 64" />':
   e.equip==='treadmill'?'<path d="M96 129H169L186 120H120M142 95V55H169" />':
-  e.equip==='dumbbell'?'<path d="M15 105h22m-18-9v18m14-18v18m85-40h24m-22-9v18m18-18v18" />':'';
+  e.equip==='dumbbell'?'<path d="M15 105h22m-18-9v18m14-18v18m85-40h24m-22-9v18m18-18v18" />':e.equip==='barbell'?'<path d="M24 45H174M33 36V54M42 36V54M158 36V54M166 36V54"/>':'';
  const bench=sitting?'<path d="M64 106H116M65 107V122M113 107V122"/>':lying&&pose!=='pushup'?'<path d="M28 96H165M48 96V118M140 96V118"/>':'';
  const focus=group==='Rücken'?'<path d="M78 61L91 93L79 91Z"/>':
    group==='Brust'?'<path d="M75 61L83 76L95 68L81 59Z"/>':
@@ -164,7 +164,7 @@ function svg(name){
    group==='Trizeps'?'<path d="M82 61L94 72L101 83L91 78Z"/>':
    group==='Beine'?'<path d="M82 101L112 102L132 120L121 124L105 111L89 119Z"/>':
    group==='Bauch'?'<path d="M78 69L88 83L80 95L72 86Z"/>':'';
- const motion=pose==='seatpull'?'<path d="M136 56l-17 0m6-5-6 5 6 5"/>':
+ const motion=pose==='rotation'?'<path d="M103 32 Q133 31 142 48M135 41l7 7-2-9"/>':pose==='seatpull'?'<path d="M136 56l-17 0m6-5-6 5 6 5"/>':
   pose==='lateral'?'<path d="M33 36l-13-7m0 0 11 0m-11 0 5 11"/>':
   pose==='legpress'?'<path d="M164 87l14-15m-6 0h6v7"/>':
   pose==='overhead'?'<path d="M112 22v-14m-5 6 5-6 5 6"/>':
