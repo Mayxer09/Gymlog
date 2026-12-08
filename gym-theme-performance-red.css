@@ -1,0 +1,230 @@
+/* GymLog — Performance Dark Red
+   Visual-only theme. No application state, migrations or scripts.
+   Charcoal surfaces, red actions, minimal chrome; designed for iPhone PWA. */
+:root {
+  color-scheme: dark;
+  --bg: #0d1014;
+  --panel: #191c22;
+  --panel2: #242931;
+  --line: #30353e;
+  --text: #f4f5f7;
+  --muted: #a5abb7;
+  --accent: #f23852;
+  --accent2: #ff6075;
+  --danger: #ff7a8b;
+  --warn: #ffbd78;
+  --ok: #69c99b;
+  --shadow: 0 10px 28px rgba(0,0,0,.18);
+  --radius: 18px;
+  --radius-sm: 12px;
+}
+html,body { background: var(--bg); color:var(--text); }
+body { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
+button, input, select, textarea { font-family:inherit; }
+button { touch-action:manipulation; }
+.app {
+  max-width: 700px;
+  padding: calc(18px + env(safe-area-inset-top)) 16px 30px;
+}
+.topbar { margin-bottom: 24px; }
+.brand {font-weight:850; font-size:28px; letter-spacing:-1.15px;}
+.brand span {color:var(--accent);}
+.pill {
+  border:1px solid #343943;
+  background:#171b20;
+  color:#b3bac5;
+  font-size:11px;
+  letter-spacing:.02em;
+  padding:9px 12px;
+}
+h1,h2,h3 {letter-spacing:-.03em;}
+h2 {font-weight:790;}
+.hero {
+  background: linear-gradient(142deg,#252830 0%,#1b1e24 56%,#1a1d22 100%);
+  border:1px solid #383d46;
+  border-radius:24px;
+  padding:24px 21px 21px;
+  box-shadow: var(--shadow);
+}
+.hero:after {
+  width:170px;
+  height:170px;
+  right:-92px;
+  top:-108px;
+  background:rgba(242,56,82,.15);
+  box-shadow:0 0 0 60px rgba(242,56,82,.035);
+  pointer-events:none;
+}
+.hero h1 {font-size:clamp(26px,7.3vw,33px);font-weight:800;letter-spacing:-1.1px;line-height:1.13;}
+.hero p {color:#aab1bc;line-height:1.5;}
+.section {margin-top:26px;}
+.section-title h2 {font-size:19px;font-weight:780;}
+.small,.muted,.workout-meta,.exercise-sub {color:var(--muted);}
+.btn {
+  border-radius:13px;
+  min-height:48px;
+  padding:13px 16px;
+  font-weight:750;
+  letter-spacing:-.01em;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.btn:active,.gl-small:active,.navbtn:active {transform:scale(.985);}
+.btn.primary {
+  background:var(--accent);
+  color:#fff;
+  box-shadow:0 7px 18px rgba(242,56,82,.16);
+}
+.btn.primary:hover {background:var(--accent2);}
+.btn.secondary {background:#282c33;color:#eef0f3;border:1px solid #383e47;}
+.btn.secondary:hover {background:#30353d;border-color:#47505b;}
+.btn.ghost {background:#1d2127;color:#d0d5dd;border:1px solid #353b44;}
+.btn.ghost:hover {background:#282e36;}
+.btn.danger {background:rgba(242,56,82,.08);color:#ffacb8;border:1px solid rgba(242,56,82,.26);}
+.btn.smallbtn {border-radius:11px;}
+.linkbtn {color:#ff697f;}
+.card,.stat,.exercise-card,.chart-wrap {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:0 4px 18px rgba(0,0,0,.045);
+}
+.stat {padding:17px 15px;border-radius:17px;}
+.stat b {color:#f9fafb;font-weight:790;font-variant-numeric:tabular-nums;}
+.stat span {color:#a8afba;font-size:12px;font-weight:580;}
+.tag {
+  background:#2c2128;
+  color:#ffc5cf;
+  border-color:#52323a;
+  font-weight:700;
+}
+.workout-head {
+  background:linear-gradient(to bottom,var(--bg) 79%,rgba(13,16,20,0));
+  padding-top:3px;
+  padding-bottom:13px;
+}
+.workout-head h2 {font-size:22px;}
+.timer {color:var(--accent2);}
+.exercise-card {padding:16px;border-radius:19px;}
+.exercise-card h3 {font-weight:790;font-size:17px;}
+.exercise-sub {margin-top:6px;line-height:1.45;}
+.mode-choice select {max-width:none;}
+.field label {color:#b9c0cb;font-size:12px;letter-spacing:.01em;}
+.input {
+  background:#111419;
+  color:#f4f5f7;
+  border:1px solid #343a44;
+  border-radius:12px;
+  padding:12px 13px;
+  color-scheme:dark;
+}
+.input::placeholder,textarea::placeholder {color:#858e9e;}
+.input:focus {
+  border-color:var(--accent2);
+  box-shadow:0 0 0 3px rgba(242,56,82,.11);
+  outline:0;
+}
+select.input {padding-right:22px;}
+.sethead {color:#9ea7b4;letter-spacing:.04em;margin-top:16px;}
+.setnum {color:#a2aab7;}
+.setrow {gap:6px;}
+.setrow input {background:#14181e;border:1px solid #39414b;border-radius:10px;}
+.setrow input:focus {border-color:var(--accent);}
+.done-set {background:rgba(242,56,82,.075);border-color:rgba(242,56,82,.27)!important;}
+.check {background:#171b20;color:#8a929f;border:1px solid #434a55;border-radius:10px;}
+.check.checked {background:var(--accent);color:#fff;border-color:var(--accent);}
+.exercise-note {margin-top:16px;}
+.exercise-note textarea {background:#15191e;min-height:68px;resize:vertical;line-height:1.4;}
+.previous {background:#20242a;border:1px solid #373e48;color:#bac1ca;border-radius:12px;line-height:1.55;}
+.xbtn {background:#252930;color:#ccd1d9;border:1px solid #393f49;border-radius:11px;}
+.xbtn:hover {border-color:#5a6572;}
+.pr {background:#35302b;color:#ffdba5;font-size:10px;border:1px solid #69503c;}
+.bottomnav {
+  background:rgba(19,22,27,.97);
+  border-top:1px solid #30363e;
+  box-shadow:0 -8px 28px rgba(0,0,0,.2);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  gap:2px;
+}
+.navbtn {
+  color:#939daa;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:12px;
+  padding:7px 1px;
+  min-height:52px;
+  font-size:10px;
+  font-weight:720;
+}
+.navbtn .ico {font-size:21px;margin-bottom:3px;line-height:1.15;}
+.navbtn.active {
+  background:rgba(242,56,82,.11);
+  border-color:rgba(242,56,82,.13);
+  color:#ff6378;
+}
+.modal-wrap {background:rgba(0,0,0,.76);}
+.modal,.gl-modal {
+  background:#1d2127;
+  color:var(--text);
+  border:1px solid #3b414c;
+  box-shadow:0 -22px 55px rgba(0,0,0,.38);
+}
+.modal-handle {background:#57606d;}
+.list-option {background:#252a31;border-color:#373e47;color:var(--text);border-radius:14px;}
+.list-option:active {border-color:var(--accent);}
+.list-option span {color:#b4bbc6;}
+.gl-overlay {background:rgba(0,0,0,.78);}
+.gl-modal {border-radius:24px 24px 0 0;}
+.gl-modal .gl-close {color:#cbd0da;}
+.gl-small {
+  border:1px solid #444b55;
+  background:#252a31;
+  color:#e0e4e9;
+  border-radius:10px;
+  padding:9px 11px;
+  font-weight:690;
+}
+.gl-small.active {background:var(--accent);color:#fff;border-color:var(--accent);}
+.gl-item {border-top:1px solid #353b45;}
+.gl-item small {color:#aeb6c2;}
+.gl-guidecard {
+  background:#23272d;
+  color:#edf0f4;
+  border:1px solid #3a424c;
+  border-radius:15px;
+  padding:9px;
+}
+.gl-guidecard:active {border-color:var(--accent);}
+.gl-guidecard small {color:#b9c0cb;}
+.gl-live-preview {border-color:#3b414a;}
+.gl-live-preview small {color:var(--muted);}
+.gl-chart {background:#15191e;border-color:#353b45;border-radius:15px;}
+.gl-chart svg {max-width:100%;}
+.gl-meter .gl-track,
+#gl-nutrition .gl-track {background:#323740;}
+#gl-nutrition .gl-track>div {background:var(--accent);}
+#gl-nutrition .gl-meter span {color:#aeb6c2;}
+#gl-nutrition summary {color:#ff9aa9;}
+.seg {background:#171a20;border-color:#3a414c;}
+.seg button {color:#aab3c0;}
+.seg button.active {background:#333942;color:#f4f5f7;}
+.toast {background:#f8e4e8;color:#42111b;border:1px solid #f3afb9;}
+*:focus-visible {outline:2px solid var(--accent2);outline-offset:2px;}
+@media (max-width:390px) {
+  .app {padding-left:13px;padding-right:13px;}
+  .grid {gap:9px;}
+  .stat {padding:13px 12px;}
+  .setrow.unilateral {gap:4px;}
+  .setrow.unilateral input {padding:10px 3px;}
+  .bottomnav .navbtn {font-size:9px;padding:7px 0;}
+  .gl-guidegrid {gap:7px;}
+}
+@media (min-width:620px) {
+  .app {padding-left:22px;padding-right:22px;}
+  .bottomnav {width:min(640px,100%);left:50%;right:auto;transform:translateX(-50%);border-radius:16px 16px 0 0;border:1px solid #343a44;border-bottom:0;}
+  .gl-modal {border-radius:24px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .btn,.gl-small,.navbtn {transition:none;}
+}
