@@ -151,7 +151,7 @@
   <button class="navbtn" data-nav="settings"><span class="ico">⚙</span>Mehr</button>
 </nav>
 
-<div class="modal-wrap" id="exercisePickerModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übung auswählen</h2><button class="xbtn" data-close="exercisePickerModal">✕</button></div><div class="field"><label>Muskelgruppe</label><select class="input" id="exercisePickerCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div class="field"><label>Übung oder Muskel suchen</label><input class="input" id="exercisePickerSearch" type="search" placeholder="z.B. Rücken, Rudern, Beinpresse"></div><div id="exercisePickerList"></div><button class="btn secondary full" id="newExerciseFromPicker">＋ Neue Übung erstellen</button></div></div>
+<div class="modal-wrap" id="exercisePickerModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übung auswählen</h2><button class="xbtn" data-close="exercisePickerModal">✕</button></div><div class="field"><label>Muskelgruppe</label><select class="input" id="exercisePickerCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div id="exercisePickerTabs" class="gl-category-tabs" aria-label="Muskelgruppe auswählen"></div><div class="field"><label>Übung oder Muskel suchen</label><input class="input" id="exercisePickerSearch" type="search" placeholder="z.B. Rücken, Rudern, Beinpresse"></div><div id="exercisePickerList"></div><button class="btn secondary full" id="newExerciseFromPicker">＋ Neue Übung erstellen</button></div></div>
 <div class="modal-wrap" id="exerciseFormModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2 id="exerciseFormTitle">Neue Übung</h2><button class="xbtn" data-close="exerciseFormModal">✕</button></div>
   <input type="hidden" id="exerciseEditId">
   <div class="field"><label>Name</label><input class="input" id="exerciseName" placeholder="z.B. Brustpresse"></div>
@@ -160,7 +160,7 @@
   <label class="toggle" style="margin:6px 0 18px"><input type="checkbox" id="exerciseUnilateral"><span>Standardmässig links/rechts (im Training umstellbar)</span></label>
   <div class="field"><label>Eigenes Übungsbild (iPhone-Foto oder Fotomediathek)</label><input class="input" type="file" accept="image/*" id="exerciseImageFile"><div class="small">Wird auf dem Gerät verkleinert und zusammen mit der Übung gespeichert; auch im JSON-Backup enthalten.</div></div><div id="exerciseImagePreview" class="gl-own-image-preview"></div><button class="btn ghost smallbtn" type="button" id="exerciseImageRemove">Eigenes Bild entfernen</button><button class="btn primary full" id="saveExerciseBtn" style="margin-top:12px">Übung speichern</button>
 </div></div>
-<div class="modal-wrap" id="manageExercisesModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übungsbibliothek</h2><button class="xbtn" data-close="manageExercisesModal">✕</button></div><div class="field"><label>Muskelgruppe filtern</label><select class="input" id="manageExerciseCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div id="manageExercisesList"></div><button class="btn primary full" id="newExerciseBtn">＋ Neue Übung</button></div></div>
+<div class="modal-wrap" id="manageExercisesModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übungsbibliothek</h2><button class="xbtn" data-close="manageExercisesModal">✕</button></div><div class="field"><label>Muskelgruppe filtern</label><select class="input" id="manageExerciseCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div id="manageExerciseTabs" class="gl-category-tabs" aria-label="Muskelgruppe auswählen"></div><div id="manageExercisesList"></div><button class="btn primary full" id="newExerciseBtn">＋ Neue Übung</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -304,6 +304,14 @@ function wStart(){return state.activeWorkout?.start}
 $('#workoutNote').addEventListener('input',e=>{if(state.activeWorkout){state.activeWorkout.note=e.target.value;save()}})
 
 $('#addExerciseBtn').onclick=()=>openExercisePicker();
+function renderCategoryTabs(host,select,refresh){
+ if(!host||!select)return;
+ const categories=['Alle','Brust','Rücken','Schultern','Bizeps','Trizeps','Beine','Bauch','Cardio','Sonstiges'];
+ host.innerHTML=categories.map(name=>'<button type="button" class="gl-category-tab '+(name===select.value?'active':'')+'" data-category="'+esc(name)+'" aria-pressed="'+(name===select.value)+'">'+esc(name)+'</button>').join('');
+ host.querySelectorAll('[data-category]').forEach(button=>button.onclick=()=>{
+  select.value=button.dataset.category;refresh();
+ });
+}
 function openExercisePicker(){
  const used=new Set(state.activeWorkout?.entries.map(e=>e.exerciseId));
  const items=state.exercises.filter(e=>!used.has(e.id)&&!e.archivedAlias).sort((a,b)=>a.name.localeCompare(b.name,'de'));
@@ -326,7 +334,7 @@ function openExercisePicker(){
    save();$('#exercisePickerModal').classList.remove('open');renderWorkoutEntries();
   });
  };
- search.oninput=draw;category.onchange=draw;draw();$('#exercisePickerModal').classList.add('open');
+ search.oninput=draw;category.onchange=draw;const oldDraw=draw;const withTabs=()=>{oldDraw();renderCategoryTabs($('#exercisePickerTabs'),category,withTabs)};search.oninput=withTabs;category.onchange=withTabs;withTabs();$('#exercisePickerModal').classList.add('open');
 }
 $('#newExerciseFromPicker').onclick=()=>{close('exercisePickerModal');openExerciseForm()};
 function close(id){$('#'+id).classList.remove('open')}
@@ -435,6 +443,7 @@ function renderManageExercises(){
   if(state.workouts.some(w=>w.entries.some(en=>en.exerciseId===b.dataset.delEx))){toast('Übung wird im Verlauf verwendet und kann nicht gelöscht werden');return;}
   if(confirm('Übung löschen?')){state.exercises=state.exercises.filter(e=>e.id!==b.dataset.delEx);save();renderManageExercises();renderAll();}
  });
+ renderCategoryTabs($('#manageExerciseTabs'),select,renderManageExercises);
  if(select)select.onchange=renderManageExercises;
 }
 $('#newExerciseBtn').onclick=()=>openExerciseForm();
