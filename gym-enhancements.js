@@ -14,7 +14,8 @@ const presets=[
 ['Brustpresse',3,'8–12','59–61 kg'],['Latzug',3,'8–12','59–61 kg'],['Beinpresse',3,'10–15','leicht testen'],['Beinbeuger',2,'10–15','leicht testen'],['Seitenhebmaschine (einseitig)',2,'10–15','75–80 kg'],['Kabelzug Bizeps',3,'8–12','22–27 kg'],['Kabelzug Trizeps',3,'10–15','27–32 kg'],['Bauchmuskelmaschine',2,'10–15','75–80 kg']]}
 ];
 let selected='',metric='weight',modeFilter='all';
-const isCardioName=name=>norm(name).startsWith('laufband');
+const isTreadmill=name=>norm(name).startsWith('laufband');
+const isCardioName=name=>isTreadmill(name)||catalog?.find(name)?.group==='Cardio';
 const treadmillItem=(name='Laufband')=>({name,sets:1,reps:'10 Minuten',hint:'Stufe 5,5 · 10 Minuten',level:5.5,minutes:10});
 function state(){
  const s=G().getState();let changed=false;
@@ -26,8 +27,8 @@ function state(){
   const used=s.exercises.find(e=>norm(e.name)==='laufband'&&e.type!=='cardio');
   const hasOld=used&&s.workouts.some(w=>w.entries?.some(x=>x.exerciseId===used.id));
   const treadmillName=hasOld?'Laufband (Stufe/Minuten)':'Laufband';
-  for(const p of s.plans)if(Array.isArray(p.items)&&!p.items.some(a=>isCardioName(a.name)))p.items.unshift(treadmillItem(treadmillName));
-  if(!s.exercises.some(e=>e.type==='cardio'&&isCardioName(e.name))){
+  for(const p of s.plans)if(Array.isArray(p.items)&&!p.items.some(a=>isTreadmill(a.name)))p.items.unshift(treadmillItem(treadmillName));
+  if(!s.exercises.some(e=>e.type==='cardio'&&isTreadmill(e.name))){
    if(used&&!hasOld){used.type='cardio';used.unilateral=false;}
    else s.exercises.push({id:uid(),name:treadmillName,type:'cardio',repMin:1,repMax:30,unilateral:false});
   }
@@ -79,7 +80,7 @@ function ensure(name){
  const s=state();
  if(!isCardioName(name)&&catalog)name=catalog.canonical(name);
  let ex=s.exercises.find(e=>!e.archivedAlias&&norm(e.name)===norm(name));
- if(ex&&isCardioName(name)&&ex.type!=='cardio'){
+ if(ex&&isTreadmill(name)&&ex.type!=='cardio'){
   const used=s.workouts.some(w=>w.entries?.some(x=>x.exerciseId===ex.id));
   if(used){name='Laufband (Stufe/Minuten)';ex=s.exercises.find(x=>norm(x.name)===norm(name));}
   else ex.type='cardio';
