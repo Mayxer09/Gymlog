@@ -228,3 +228,23 @@ select.input {padding-right:22px;}
 @media (prefers-reduced-motion:reduce) {
   .btn,.gl-small,.navbtn {transition:none;}
 }
+
+/* Exercise images, category picker and user-photo editor */
+.gl-guide-filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 14px}
+.gl-guidecard[hidden]{display:none!important}
+.gl-user-exercise-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px;background:#20252d}
+.gl-guidecard .gl-user-exercise-photo{width:100%;height:110px;max-height:110px}
+.gl-live-art .gl-user-exercise-photo{width:108px;height:90px}
+.gl-picker-visual .gl-user-exercise-photo{width:82px;height:70px}
+.gl-illustration .gl-user-exercise-photo{height:auto;max-height:245px;object-fit:contain;margin-bottom:10px}
+.gl-manage-ex{padding:12px;margin-bottom:8px}
+.gl-manage-ex .row{gap:8px}
+.gl-manage-text{min-width:0;overflow-wrap:anywhere}
+.gl-manage-text b{font-size:13px}
+.gl-manage-thumb{width:66px;min-width:66px;height:54px;overflow:hidden;border-radius:10px}
+.gl-manage-thumb svg,.gl-manage-thumb img{width:100%;height:100%;display:block;object-fit:cover}
+.gl-own-image-preview{min-height:90px;display:flex;justify-content:center;align-items:center;padding:8px;background:#141820;border:1px solid #373e47;border-radius:13px;margin:10px 0}
+.gl-own-image-preview img{max-width:100%;max-height:190px;object-fit:contain;border-radius:10px}
+.gl-own-image-preview svg{width:180px;height:132px;max-width:100%}
+.gl-own-image-preview:not(:has(img)):not(:has(svg)){font-size:12px;color:var(--muted);text-align:center}
+@media(max-width:390px){.gl-guide-filters{grid-template-columns:1fr}.gl-live-art .gl-user-exercise-photo{width:84px;height:70px}}
