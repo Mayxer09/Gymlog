@@ -279,3 +279,107 @@ select.input {padding-right:22px;}
  border-color:#db3c54;
 }
 .gl-category-tab:focus-visible{outline:2px solid #ff6c85;outline-offset:2px}
+
+/* Completed-workout editor — Performance Dark / Red */
+.gl-history-edit-open{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:39px;padding:9px 11px;border-radius:11px;
+  border:1px solid #4e3944;color:#ff8fa1;background:#2b222b;
+  font-weight:750;font-size:12px;white-space:nowrap;
+}
+.gl-history-edit-open:active{background:#43303a}
+.gl-history-overlay{
+ position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;
+ background:rgba(3,5,9,.83);padding:0;
+}
+.gl-history-sheet{
+ display:flex;flex-direction:column;overflow:hidden;
+ background:#191d23;border:1px solid #3c444e;border-radius:22px 22px 0 0;
+ box-shadow:0 -18px 65px rgba(0,0,0,.48);
+ width:min(100%,700px);max-height:calc(100dvh - env(safe-area-inset-top) - 10px);
+ color:#f5f6f7;
+}
+.gl-history-edit-header{
+ flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+ padding:16px 17px 13px;border-bottom:1px solid #343a44;gap:12px;
+}
+.gl-history-edit-header small{font-size:10px;font-weight:800;letter-spacing:.09em;color:#ff738a}
+.gl-history-edit-header h2{font-size:20px;margin:4px 0 0}
+.gl-history-close,.gl-history-remove{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ border-radius:10px;border:1px solid #414955;background:#272e37;color:#dce1e9;
+ font-size:20px;font-weight:600;
+}
+.gl-history-close{width:42px;height:42px}
+.gl-history-remove{width:30px;height:34px}
+.gl-history-edit-scroll{
+ overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;
+ min-height:0;padding:16px 14px 20px;
+}
+.gl-history-summary,.gl-history-add-exercise{
+ background:#20252d;border:1px solid #343c46;padding:15px;border-radius:16px;
+}
+.gl-history-edit-date{font-size:17px;font-weight:800;margin-bottom:13px}
+.gl-history-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.gl-history-fields .gl-small{min-height:44px;margin-bottom:4px}
+.gl-history-label{display:flex;flex-direction:column;font-size:12px;font-weight:720;color:#abb4bf;gap:7px;margin:10px 0;}
+.gl-history-label input,.gl-history-label select,.gl-history-label textarea{
+ width:100%;min-width:0;color:#f3f5f7;border-radius:11px;font-size:16px;
+}
+.gl-history-label textarea{resize:vertical;min-height:65px;line-height:1.4}
+.gl-history-exercise{
+ background:#1e232a;border:1px solid #373e48;
+ padding:12px;border-radius:17px;margin:14px 0;
+}
+.gl-history-ex-title{display:flex;align-items:center;gap:10px;margin-bottom:13px;}
+.gl-history-image{
+ width:64px;height:54px;min-width:64px;overflow:hidden;
+ border-radius:10px;background:#15191f;
+}
+.gl-history-image svg,.gl-history-image img{width:100%;height:100%;object-fit:cover;display:block}
+.gl-history-ex-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.gl-history-ex-name b{display:block;font-size:15px;line-height:1.25}
+.gl-history-ex-name small{font-size:11px;color:#aab3bf;display:block;margin-top:4px}
+.gl-history-set-list{margin:12px 0 8px}
+.gl-history-set-head,.gl-history-set{
+ display:grid;grid-template-columns:26px repeat(2,minmax(0,1fr)) 30px;align-items:center;gap:5px;
+}
+.gl-history-set-head{font-size:10px;font-weight:800;color:#aab4bf;letter-spacing:.03em;margin-bottom:7px}
+.gl-history-set{margin-bottom:8px}
+.gl-history-set.side,.gl-history-set:has([data-value="repsL"]){
+ grid-template-columns:25px repeat(3,minmax(0,1fr)) 30px;
+}
+.gl-history-set-head:has(+ .gl-history-set.side),
+.gl-history-set-head:has(+ .gl-history-set:has([data-value="repsL"])){
+ grid-template-columns:25px repeat(3,minmax(0,1fr)) 30px;
+}
+.gl-history-set-num{text-align:center;color:#a5afbe;font-size:12px}
+.gl-history-set input{
+ min-width:0;max-width:100%;padding:10px 5px!important;text-align:center;
+ font-size:15px;border-radius:9px;background:#14191f;
+}
+.gl-history-set input:focus{border-color:#fa4b64}
+.gl-history-addset{
+ width:100%;margin:5px 0 8px;min-height:36px;
+}
+.gl-history-add-exercise{margin-top:14px;}
+.gl-history-add-exercise button{margin-top:8px}
+.gl-history-edit-error{
+ padding:12px;border:1px solid #aa3348;border-radius:12px;
+ background:#361b26;color:#ffd7df;font-size:12px;margin-bottom:12px;
+}
+.gl-history-edit-footer{
+ display:grid;grid-template-columns:1fr 1.3fr;gap:10px;
+ padding:12px 14px calc(13px + env(safe-area-inset-bottom));
+ background:#171b20;border-top:1px solid #353d47;flex:0 0 auto;
+}
+.gl-history-edit-footer .btn{font-size:13px;padding:11px 8px;min-height:48px}
+@media(min-width:640px){
+ .gl-history-overlay{align-items:center;padding:18px}
+ .gl-history-sheet{max-height:calc(100dvh - 36px);border-radius:22px}
+}
+@media(max-width:365px){
+ .gl-history-set,.gl-history-set-head{gap:3px}
+ .gl-history-exercise{padding:9px}
+ .gl-history-edit-scroll{padding:11px}
+}
