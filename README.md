@@ -100,3 +100,16 @@ Das Design wird zentral über `gym-theme-performance-red.css` eingebunden. Die b
 - **Sicherheitskopie:** Vor dem Update unter *Mehr → JSON Backup* einen Export erstellen. Die neue App nutzt eine einmalige Migration `exerciseLibraryV4`; die eigentlichen Trainingseinträge werden dabei nicht überschrieben.
 
 Die Korrektur wurde als JavaScript-/Migrationstest überprüft. Ein realer iPhone-Test mit deinem lokalen Verlauf ist noch erforderlich.
+
+## Abgeschlossene Trainings im Verlauf korrigieren (Dezember 2026)
+Unter **Verlauf → Bearbeiten** kannst du jetzt auch ältere Trainingseinheiten nachträglich korrigieren, statt nur die Dauer zu ändern:
+- Trainingsdauer in Minuten, Trainingsnotiz und Gerätenotizen
+- Übung im Training austauschen, zusätzliche Übung nachtragen oder eine fehlerhaft erfasste Übung entfernen
+- Sätze hinzufügen oder entfernen sowie Gewichte und Wiederholungen korrigieren (beidseitig oder links/rechts getrennt)
+- Cardio: **Stufe und Minuten** bearbeiten
+
+Der Editor verwendet **eine Kopie des gespeicherten Trainings**. Erst «Änderungen speichern» schreibt die korrigierte Einheit in die bestehende lokale Datenbank. Mit «Abbrechen» bleibt der bisherige Eintrag unverändert. Vor dem erstmaligen Test empfiehlt sich ein JSON-Backup. Beim Speichern wird die Fortschrittsanzeige aus den angepassten Sätzen erzeugt. Bereits gespeicherte PR-Markierungen an veränderten Sätzen werden entfernt; der PR-Zähler wird um die entfernten Markierungen angepasst.
+
+**Navigation:** Das bestehende Performance-Dark-Red-Design bleibt unverändert. Alternative Menüführungen können separat getestet und nach einer Entscheidung umgesetzt werden.
+
+**Prüfung:** `node tests/history-editor.test.js` sowie die bisherigen Katalogtests. Ein manueller Test in Safari/Home-Screen auf dem iPhone ist weiterhin notwendig.
