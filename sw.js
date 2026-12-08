@@ -1,10 +1,11 @@
-const CACHE='gymlog-red-v7';
+const CACHE='gymlog-performance-red-v8';
 const ASSETS=[
   './',
   './index.html',
   './gym-exercise-catalog.js',
   './gym-enhancements.js',
   './gym-enhancements.css',
+  './gym-theme-performance-red.css',
   './gym-nutrition.js',
   './gym-nutrition.css',
   './manifest.webmanifest',
