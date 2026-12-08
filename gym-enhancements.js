@@ -93,25 +93,48 @@ function ensure(name){
 }
 function illustration(name){return window.GymExerciseMedia?.picture(name)||catalog?.svg(name)||'';}
 function guide(name){
- const meta=catalog?.find(name)||{name,primary:'Individuell',secondary:'—',tip:'Kontrolliert trainieren und Einstellungen notieren.'};
+ const details=window.GymExerciseMedia?.meta(name)||{group:'Sonstiges',primary:'Individuell',secondary:'—',tip:'Kontrolliert trainieren.'};
  const modal=document.createElement('div');modal.className='gl-overlay';
- modal.innerHTML=`<div class="gl-modal"><button class="gl-close" aria-label="Schliessen">×</button><h2>${esc(name)}</h2>
+ modal.innerHTML=`<div class="gl-modal">
+ <button class="gl-close" aria-label="Schliessen">×</button><h2>${esc(name)}</h2>
  <div class="gl-illustration">${illustration(name)}</div>
- <p><b>Hauptmuskeln:</b> ${esc(meta.primary)}</p><p><b>Zusätzlich:</b> ${esc(meta.secondary)}</p>
- <p><b>Ausführung:</b> ${esc(meta.tip)}</p>
- <p class="small">Selbst erstellte schematische SVG-Illustration – keine vollständige Technik-Anleitung. Bewegungen bei Schmerzen abbrechen.</p>
- <label>Optional eigenes Bild (HTTPS)<input class="input" id="gl-imgurl" placeholder="https://..." value="${esc(state().exerciseImages?.[name]||'')}"></label>
- <button class="btn secondary full" id="gl-imgsave">Bild speichern</button></div>`;
+ <p><b>Kategorie:</b> ${esc(details.group)}</p>
+ <p><b>Hauptmuskeln:</b> ${esc(details.primary)}</p>
+ <p><b>Weitere Muskeln:</b> ${esc(details.secondary)}</p>
+ <p><b>Ausführung:</b> ${esc(details.tip)}</p>
+ <p class="small">Die einheitlichen Illustrationen sind schematisch und ersetzen keine persönliche Anleitung.</p>
+ <div class="field"><label>Eigenes Foto hochladen (iPhone Kamera oder Fotomediathek)</label>
+ <input class="input" type="file" accept="image/*" id="gl-imgfile"></div>
+ <div class="field"><label>Oder bestehender HTTPS-Bildlink</label>
+ <input class="input" id="gl-imgurl" placeholder="https://..." value="${esc(state().exerciseImages?.[name]||'')}"></div>
+ <div class="gl-actions"><button class="btn secondary smallbtn" id="gl-imgsave">Link speichern</button>
+ <button class="btn ghost smallbtn" id="gl-imgremove">Eigenes Bild entfernen</button></div>
+ </div>`;
  document.body.append(modal);
- modal.onclick=e=>{if(e.target===modal||e.target.classList.contains('gl-close'))modal.remove()};
- const url=state().exerciseImages?.[name];
- if(url?.startsWith('https://')){const img=document.createElement('img');img.src=url;img.style='max-width:100%;max-height:230px;object-fit:contain';img.alt=name;modal.querySelector('.gl-illustration').after(img)}
+ const close=()=>modal.remove();
+ modal.onclick=e=>{if(e.target===modal||e.target.classList.contains('gl-close'))close();};
+ modal.querySelector('#gl-imgfile').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  const input=e.target;input.disabled=true;
+  try{
+   const data=await window.GymExerciseMedia.compressFile(file);
+   const ex=ensure(name);ex.imageData=data;
+   await G().save();close();guide(name);
+  }catch(err){alert('Bild konnte nicht gespeichert werden: '+err.message);}
+  finally{input.disabled=false;}
+ };
  modal.querySelector('#gl-imgsave').onclick=async()=>{
   const url=modal.querySelector('#gl-imgurl').value.trim();
-  if(url&&!url.startsWith('https://'))return alert('Nur HTTPS-Bildlinks erlaubt.');
+  if(url&&!url.startsWith('https://')){alert('Nur HTTPS-Bildlinks erlaubt.');return;}
   const s=state();s.exerciseImages=s.exerciseImages||{};
   if(url)s.exerciseImages[name]=url;else delete s.exerciseImages[name];
-  await G().save();modal.remove();guide(name);
+  await G().save();close();guide(name);
+ };
+ modal.querySelector('#gl-imgremove').onclick=async()=>{
+  const s=state(),ex=s.exercises.find(e=>norm(e.name)===norm(name));
+  if(ex)delete ex.imageData;
+  if(s.exerciseImages)delete s.exerciseImages[name];
+  await G().save();close();guide(name);
  };
 }
 function download(name,data){const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
