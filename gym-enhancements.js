@@ -92,6 +92,18 @@ function state(){
    primary.muscleGroup=item.group;
    primary.primaryMuscles=primary.primaryMuscles||item.primary;
    primary.secondaryMuscles=primary.secondaryMuscles||item.secondary;
+   // Keep photos, custom tips and image URLs if they were attached to an old alias.
+   for(const duplicate of compatible){
+    if(duplicate.id===primary.id)continue;
+    if(!primary.imageData&&duplicate.imageData)primary.imageData=duplicate.imageData;
+    if(!primary.exerciseTip&&duplicate.exerciseTip)primary.exerciseTip=duplicate.exerciseTip;
+   }
+   if(s.exerciseImages){
+    for(const oldName of Object.keys(s.exerciseImages)){
+     if(norm(catalog.canonical(oldName))===norm(item.name)&&!s.exerciseImages[item.name])
+      s.exerciseImages[item.name]=s.exerciseImages[oldName];
+    }
+   }
    for(const duplicate of matches)if(duplicate.id!==primary.id)duplicate.archivedAlias=true;
   }
   for(const plan of s.plans){
