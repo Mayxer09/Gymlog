@@ -463,6 +463,50 @@ function openExerciseForm(id=null){
  $('#exerciseUnilateral').checked=!!e?.unilateral;
  renderExerciseImagePreview();$('#exerciseFormModal').classList.add('open');
 }
+
+$('#exerciseImageFile').onchange=async()=>{
+ const file=$('#exerciseImageFile').files?.[0];if(!file)return;
+ const button=$('#saveExerciseBtn');button.disabled=true;button.textContent='Bild wird verarbeitet …';
+ try{
+  exerciseImageCandidate=await window.GymExerciseMedia.compressFile(file);
+  renderExerciseImagePreview();
+ }catch(err){
+  exerciseImageCandidate=null;$('#exerciseImageFile').value='';
+  alert('Foto konnte nicht übernommen werden: '+err.message);
+ }finally{button.disabled=false;button.textContent='Übung speichern';}
+};
+$('#exerciseImageRemove').onclick=()=>{
+ exerciseImageCandidate='';
+ $('#exerciseImageFile').value='';
+ renderExerciseImagePreview();
+};
+$('#saveExerciseBtn').onclick=async()=>{
+ const name=$('#exerciseName').value.trim(),min=Number($('#repMin').value),max=Number($('#repMax').value);
+ if(!name){toast('Name fehlt');return}
+ if(!Number.isFinite(min)||!Number.isFinite(max)||min<1||max<min){toast('Zielbereich prüfen');return}
+ const id=$('#exerciseEditId').value,canonical=window.GymExerciseCatalog?.canonical(name)||name;
+ if(!id&&state.exercises.some(e=>e.name.toLocaleLowerCase('de-CH')===canonical.toLocaleLowerCase('de-CH'))){
+  toast('Übung existiert bereits. Einseitig im Training auswählen.');return;
+ }
+ const existing=id?exerciseById(id):null;
+ if(id&&!existing){toast('Übung nicht gefunden');return}
+ const data={
+  ...existing,id:id||uid(),name,type:$('#exerciseType').value,
+  repMin:min,repMax:max,unilateral:$('#exerciseUnilateral').checked,
+  muscleGroup:$('#exerciseCategory').value,
+  primaryMuscles:$('#exercisePrimaryMuscles').value.trim().slice(0,120),
+  secondaryMuscles:$('#exerciseSecondaryMuscles').value.trim().slice(0,120),
+  exerciseTip:$('#exerciseTip').value.trim().slice(0,350)
+ };
+ if(exerciseImageCandidate!==null)data.imageData=exerciseImageCandidate;
+ if(id){const index=state.exercises.findIndex(e=>e.id===id);state.exercises[index]=data;}
+ else state.exercises.push(data);
+ await save();
+ close('exerciseFormModal');renderManageExercises();renderAll();
+ if(state.activeWorkout)openExercisePicker();
+ toast('Übung gespeichert');
+};
+
 function download(name,type,text){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('#exportJsonBtn').onclick=()=>download('gymlog-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json',JSON.stringify(state,null,2));
 $('#exportCsvBtn').onclick=function exportCsv(){
