@@ -1,4 +1,4 @@
-const CACHE='gymlog-red-v5';
+const CACHE='gymlog-red-v6';
 const ASSETS=[
   './',
   './index.html',
