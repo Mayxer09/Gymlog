@@ -1,0 +1,115 @@
+/* GymLog original, offline SVG exercise illustrations & muscle catalogue. No external images. */
+(()=>{
+'use strict';
+const raw=[
+['Laufband','Cardio','Beine, Herz-Kreislauf','Gesäss, Waden','Gehe aufrecht, ohne dich am Geländer festzuklammern.','walk','treadmill',''],
+['Brustpresse','Brust','Grosser Brustmuskel','Trizeps, vordere Schulter','Sitz so einstellen, dass die Griffe etwa auf Brusthöhe stehen. Kontrolliert drücken.','seatpush','machine','Kurzhantel-Bankdrücken'],
+['Kurzhantel-Bankdrücken','Brust','Grosser Brustmuskel','Trizeps, vordere Schulter','Schulterblätter stabil halten und beide Hanteln kontrolliert hochdrücken.','lying','dumbbell','Brustpresse'],
+['Schrägbankdrücken Kurzhanteln','Brust','Obere Brust','Trizeps, vordere Schulter','Bank leicht anstellen. Die Hanteln kontrolliert hochdrücken.','incline','dumbbell','Brustpresse'],
+['Butterfly','Brust','Grosser Brustmuskel','Vordere Schulter','Arme langsam vor der Brust zusammenführen.','seatpush','machine','Brustpresse'],
+['Butterfly (gestreckte Arme)','Brust','Grosser Brustmuskel','Vordere Schulter','Bei der Maschine die Arme kontrolliert zusammenführen.','seatpush','machine','Brustpresse'],
+['Kabel-Flys','Brust','Grosser Brustmuskel','Vordere Schulter','Leicht gebeugte Arme vor dem Körper zusammenführen.','standpush','cable','Butterfly'],
+['Liegestütze','Brust','Grosser Brustmuskel','Trizeps, vordere Schulter','Körper stabil halten, kontrolliert zum Boden absenken.','pushup','body','Brustpresse'],
+['Latzug','Rücken','Breiter Rückenmuskel (Latissimus)','Bizeps, oberer Rücken','Ellbogen Richtung Rippen ziehen, die Stange zur oberen Brust führen.','seatpull','cable','Rudern'],
+['Rudern','Rücken','Latissimus, Rhomboiden','Bizeps, hintere Schulter','Brust stabil lassen und Ellbogen nach hinten führen. Einarmig oder beidseitig möglich.','seatpull','machine','Latzug'],
+['Rudern am Kabel','Rücken','Mittlerer Rücken','Latissimus, Bizeps','Zuerst stabil sitzen, dann Griffe Richtung Bauch ziehen.','seatpull','cable','Rudern'],
+['Rudern Kurzhantel','Rücken','Latissimus','Bizeps, hintere Schulter','Mit einer Hand abstützen, die Hantel zur Hüfte ziehen.','bendrow','dumbbell','Rudern'],
+['Klimmzüge','Rücken','Latissimus','Bizeps, oberer Rücken','Langsam hängen lassen und kontrolliert hochziehen.','pullup','body','Latzug'],
+['Reverse Butterfly','Schultern','Hintere Schulter','Rhomboiden, Trapezmuskel','Brust zum Polster, Arme kontrolliert nach hinten öffnen.','seatpull','machine','Face Pulls'],
+['Seitenheben Kurzhanteln','Schultern','Seitliche Schulter','Oberer Trapezmuskel','Arme ohne Schwung bis etwa Schulterhöhe anheben.','lateral','dumbbell','Seitenhebmaschine'],
+['Seitenhebmaschine','Schultern','Seitliche Schulter','Oberer Trapezmuskel','Arme seitlich heben, Schultern unten lassen.','lateral','machine','Seitenheben Kurzhanteln'],
+['Schulterpresse Maschine','Schultern','Vordere und seitliche Schulter','Trizeps','Sitz einstellen, Griffe nach oben drücken ohne ins Hohlkreuz zu gehen.','overhead','machine','Schulterdrücken Kurzhanteln'],
+['Schulterdrücken Kurzhanteln','Schultern','Vordere und seitliche Schulter','Trizeps','Kurzhanteln kontrolliert über den Kopf drücken.','overhead','dumbbell','Schulterpresse Maschine'],
+['Face Pulls','Schultern','Hintere Schulter','Oberer Rücken','Seil zur Stirn ziehen, Ellbogen hoch und aussen.','standpull','cable','Reverse Butterfly'],
+['Kabelzug Bizeps','Bizeps','Bizeps brachii','Brachialis','Ellbogen nahe am Körper, ohne Schwung curlen.','curl','cable','Hammercurls'],
+['Bizepscurls Kurzhanteln','Bizeps','Bizeps brachii','Brachialis','Hanteln abwechselnd oder zusammen kontrolliert heben.','curl','dumbbell','Kabelzug Bizeps'],
+['Hammercurls','Bizeps','Brachialis, Brachioradialis','Bizeps','Daumen zeigen nach oben; nicht mit dem Rücken schwingen.','curl','dumbbell','Kabelzug Bizeps'],
+['Preacher Curl Maschine','Bizeps','Bizeps brachii','Brachialis','Oberarme am Polster halten; langsam absenken.','curl','machine','Kabelzug Bizeps'],
+['Kabelzug Trizeps','Trizeps','Trizeps brachii','Unterarmstrecker','Ellbogen am Körper halten, Unterarme nach unten strecken.','pushdown','cable','Trizepsmaschine'],
+['Trizepsmaschine','Trizeps','Trizeps brachii','Unterarmstrecker','Sitz und Polster einstellen; Ellenbogen ruhig halten.','pushdown','machine','Kabelzug Trizeps'],
+['Überkopf-Trizepsstrecken','Trizeps','Langer Trizepskopf','Übriger Trizeps','Hantel hinter den Kopf absenken, Ellbogen möglichst ruhig halten.','overhead','dumbbell','Kabelzug Trizeps'],
+['Skull Crushers','Trizeps','Trizeps brachii','Unterarmstrecker','Auf Bank liegend Ellenbogen beugen; Hanteln langsam neben den Kopf senken.','lying','dumbbell','Kabelzug Trizeps'],
+['Trizeps Kickbacks','Trizeps','Trizeps brachii','Hintere Schulter','Oberarm stabil und den Ellbogen langsam strecken.','bendrow','dumbbell','Kabelzug Trizeps'],
+['Beinpresse','Beine','Quadrizeps, Gesässmuskel','Hintere Oberschenkel','Knie folgen den Zehenspitzen. Becken am Sitz lassen.','legpress','machine','Beinstrecker'],
+['Beinstrecker','Beine','Quadrizeps','—','Sitz einstellen, Knie kontrolliert strecken. Auch einseitig möglich.','legextension','machine','Beinpresse'],
+['Beinbeuger','Beine','Hintere Oberschenkel','Waden','Beine langsam anwinkeln, kontrolliert zurückführen. Auch einseitig möglich.','legcurl','machine','Beinpresse'],
+['Wadenheben Maschine','Beine','Wadenmuskel (Gastrocnemius)','Schollenmuskel','Fersen kontrolliert hoch und runter, nicht federn.','calf','machine','Beinpresse'],
+['Abduktorenmaschine','Beine','Mittlerer Gesässmuskel','Kleiner Gesässmuskel','Beine kontrolliert nach aussen öffnen.','seated','machine','Beinpresse'],
+['Adduktorenmaschine','Beine','Adduktoren (Innenschenkel)','—','Beine kontrolliert zusammenführen.','seated','machine','Beinpresse'],
+['Glute Drive Maschine','Beine','Grosser Gesässmuskel','Hintere Oberschenkel','Becken kontrolliert strecken, Rücken neutral lassen.','legpress','machine','Beinpresse'],
+['Hackenschmidt-Maschine','Beine','Quadrizeps','Gesässmuskel','Rücken am Polster, Knie folgen den Zehen.','legpress','machine','Beinpresse'],
+['Bauchmuskelmaschine','Bauch','Gerader Bauchmuskel','Schräge Bauchmuskeln','Rippen kontrolliert Richtung Becken einrollen.','crunch','machine','Reverse Crunch'],
+['Reverse Crunch','Bauch','Gerader Bauchmuskel','Hüftbeuger','Becken leicht anheben, ohne Schwung in den Beinen.','lying','body','Bauchmuskelmaschine'],
+['Cable Crunch','Bauch','Gerader Bauchmuskel','Schräge Bauchmuskeln','Am Seil kniend die Rippen Richtung Becken bewegen.','crunch','cable','Bauchmuskelmaschine'],
+['Plank','Bauch','Rumpfmuskulatur','Gesäss, Schulter','Bauch anspannen, Körper stabil halten, ruhig atmen.','pushup','body','Bauchmuskelmaschine'],
+['Rückenstrecker','Rücken','Rückenstrecker','Gesäss, hintere Oberschenkel','Langsam aufrichten und nicht überstrecken.','bendrow','machine','Rudern']
+];
+const escape=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const normalize=n=>String(n||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+const aliases={
+ 'rudern einarmig':'Rudern','rudern (einarmig)':'Rudern','rudern (einseitig)':'Rudern',
+ 'rudern an maschine':'Rudern','rudern (maschine)':'Rudern',
+ 'seitenhebmaschine (einseitig)':'Seitenhebmaschine',
+ 'beinpresse einbeinig':'Beinpresse','beinpresse (einseitig)':'Beinpresse',
+ 'beinstrecker einbeinig':'Beinstrecker','beinstrecker (einseitig)':'Beinstrecker',
+ 'beinbeuger einbeinig':'Beinbeuger','beinbeuger (einseitig)':'Beinbeuger',
+ 'wadenheben einseitig':'Wadenheben Maschine',
+ 'kabelzug bizeps curls':'Kabelzug Bizeps',
+ 'oberkopf trizepshanteln':'Überkopf-Trizepsstrecken',
+ 'oberkopf trizeps hanteln':'Überkopf-Trizepsstrecken'
+};
+const aliasMap=Object.fromEntries(Object.entries(aliases).map(([k,v])=>[normalize(k),v]));
+function canonical(name){return aliasMap[normalize(name)]||String(name||'')}
+const list=raw.map(([name,group,primary,secondary,tip,pose,equip,alternative])=>({name,group,primary,secondary,tip,pose,equip,alternative}));
+const catalog=new Map(list.map(x=>[normalize(x.name),x]));
+function find(name){const key=normalize(canonical(name));return catalog.get(key)||{name:String(name),group:'Individuell',primary:'Selbst definieren',secondary:'—',tip:'Kontrolliert trainieren und Einstellungen notieren.',pose:'stand',equip:'body',alternative:''}}
+function svg(name){
+ const e=find(name),group=e.group,pose=e.pose;
+ const color='#fb637e',base='#d9d2d6',equipment='#827681',line='#f6edf1';
+ const sitting=['seated','seatpull','seatpush','legpress','legextension','legcurl','crunch'].includes(pose);
+ const lying=['lying','incline','pushup'].includes(pose);
+ const bend=pose==='bendrow';
+ const head=sitting?'<circle cx="77" cy="44" r="11"/>':lying?'<circle cx="44" cy="80" r="10"/>':bend?'<circle cx="66" cy="45" r="10"/>':'<circle cx="76" cy="35" r="11"/>';
+ let body='';
+ if(sitting){
+  body='<path d="M75 58L90 101L122 102L143 119M90 101L112 119M82 70L101 83L133 70M82 70L108 67L134 59"/>';
+ }else if(lying){
+  body=pose==='pushup'?'<path d="M52 83L104 77L152 96M90 78L111 116M63 82L63 115"/>':
+  '<path d="M56 83L107 80L155 85M85 82L88 115M109 82L140 110M84 82L79 47L83 28"/>';
+ }else if(bend){
+  body='<path d="M76 56L111 88L134 110M110 88L86 124M88 64L112 75L148 65M89 64L107 103"/>';
+ }else{
+  const arms=pose==='lateral'?'<path d="M77 53L45 63L24 56M77 53L108 63L131 55"/>':
+   pose==='overhead'?'<path d="M76 54L60 30L56 9M76 54L94 30L99 9"/>':
+   pose==='curl'?'<path d="M76 54L54 81L65 59M76 54L99 81L89 59"/>':
+   pose==='pushdown'?'<path d="M76 55L65 80L65 107M76 55L88 81L89 105"/>':
+   '<path d="M76 53L51 83L38 102M76 53L99 82L113 105"/>';
+  body='<path d="M76 48L77 91L54 131M77 91L102 131"/>'+arms;
+ }
+ const equip=e.equip==='machine'?'<path d="M151 22V120M162 22V120M151 22H162M143 120H172M148 52H167M148 70H167" />':
+  e.equip==='cable'?'<path d="M157 22V122M145 22H169M145 122H169M157 31L117 64" />':
+  e.equip==='treadmill'?'<path d="M96 129H169L186 120H120M142 95V55H169" />':
+  e.equip==='dumbbell'?'<path d="M15 105h22m-18-9v18m14-18v18m85-40h24m-22-9v18m18-18v18" />':'';
+ const bench=sitting?'<path d="M64 106H116M65 107V122M113 107V122"/>':lying&&pose!=='pushup'?'<path d="M28 96H165M48 96V118M140 96V118"/>':'';
+ const focus=group==='Rücken'?'<path d="M78 61L91 93L79 91Z"/>':
+   group==='Brust'?'<path d="M75 61L83 76L95 68L81 59Z"/>':
+   group==='Schultern'?'<circle cx="75" cy="57" r="9"/>':
+   group==='Bizeps'?'<path d="M52 71L60 80L67 67L59 60Z"/>':
+   group==='Trizeps'?'<path d="M82 61L94 72L101 83L91 78Z"/>':
+   group==='Beine'?'<path d="M82 101L112 102L132 120L121 124L105 111L89 119Z"/>':
+   group==='Bauch'?'<path d="M78 69L88 83L80 95L72 86Z"/>':'';
+ const motion=pose==='seatpull'?'<path d="M136 56l-17 0m6-5-6 5 6 5"/>':
+  pose==='lateral'?'<path d="M33 36l-13-7m0 0 11 0m-11 0 5 11"/>':
+  pose==='legpress'?'<path d="M164 87l14-15m-6 0h6v7"/>':
+  pose==='overhead'?'<path d="M112 22v-14m-5 6 5-6 5 6"/>':
+  '<path d="M157 134h13m-5-5 5 5-5 5"/>';
+ return '<svg viewBox="0 0 200 146" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+escape(e.name)+' – schematische Übung">'
+ +'<rect width="200" height="146" rx="15" fill="#21121a"/><rect x="7" y="7" width="186" height="132" rx="11" fill="#2e1a25" opacity=".55"/>'
+ +'<g fill="none" stroke="'+equipment+'" stroke-linecap="round" stroke-width="4">'+equip+bench+'</g>'
+ +'<g fill="none" stroke="'+base+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">'+head+body+'</g>'
+ +'<g fill="'+color+'" opacity=".92">'+focus+'</g>'
+ +'<g fill="none" stroke="'+line+'" stroke-width="2.5" stroke-linecap="round">'+motion+'</g>'
+ +'<text x="12" y="20" font-size="10" font-family="system-ui" font-weight="700" fill="#ffcbd4">'+escape(e.group)+'</text></svg>';
+}
+window.GymExerciseCatalog={list,find,canonical,svg,normalize};
+})();
