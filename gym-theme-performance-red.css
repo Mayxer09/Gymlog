@@ -70,11 +70,11 @@ h2 {font-weight:790;}
 }
 .btn:active,.gl-small:active,.navbtn:active {transform:scale(.985);}
 .btn.primary {
-  background:var(--accent);
+  background:#db2c45;
   color:#fff;
   box-shadow:0 7px 18px rgba(242,56,82,.16);
 }
-.btn.primary:hover {background:var(--accent2);}
+.btn.primary:hover {background:#c8253e;}
 .btn.secondary {background:#282c33;color:#eef0f3;border:1px solid #383e47;}
 .btn.secondary:hover {background:#30353d;border-color:#47505b;}
 .btn.ghost {background:#1d2127;color:#d0d5dd;border:1px solid #353b44;}
@@ -131,7 +131,7 @@ select.input {padding-right:22px;}
 .setrow input:focus {border-color:var(--accent);}
 .done-set {background:rgba(242,56,82,.075);border-color:rgba(242,56,82,.27)!important;}
 .check {background:#171b20;color:#8a929f;border:1px solid #434a55;border-radius:10px;}
-.check.checked {background:var(--accent);color:#fff;border-color:var(--accent);}
+.check.checked {background:#db2c45;color:#fff;border-color:#db2c45;}
 .exercise-note {margin-top:16px;}
 .exercise-note textarea {background:#15191e;min-height:68px;resize:vertical;line-height:1.4;}
 .previous {background:#20242a;border:1px solid #373e48;color:#bac1ca;border-radius:12px;line-height:1.55;}
@@ -185,7 +185,7 @@ select.input {padding-right:22px;}
   padding:9px 11px;
   font-weight:690;
 }
-.gl-small.active {background:var(--accent);color:#fff;border-color:var(--accent);}
+.gl-small.active {background:#db2c45;color:#fff;border-color:#db2c45;}
 .gl-item {border-top:1px solid #353b45;}
 .gl-item small {color:#aeb6c2;}
 .gl-guidecard {
