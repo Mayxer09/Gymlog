@@ -5,7 +5,13 @@ const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 const browser={};
 vm.runInNewContext(read('gym-exercise-catalog.js'),{window:browser});
 const cat=browser.GymExerciseCatalog;
-assert.equal(cat.list.length,41);
+assert.equal(cat.list.length,74);
+assert(cat.list.some(x=>x.name==='Trizepsstrecken Kabel über Kopf'));
+assert(cat.list.some(x=>x.name==='Crosstrainer'));
+assert(cat.list.some(x=>x.group==='Bizeps'));
+assert.notEqual(cat.svg('Beinbeuger'),cat.svg('Beinpresse'));
+assert.notEqual(cat.svg('Beinstrecker'),cat.svg('Beinpresse'));
+
 assert.equal(cat.canonical('Rudern einarmig'),'Rudern');
 assert.equal(cat.canonical('Beinstrecker einbeinig'),'Beinstrecker');
 assert.notEqual(cat.svg('Rudern'),cat.svg('Beinpresse'));
@@ -22,6 +28,11 @@ const source=read('gym-enhancements.js').replace(
  'window.__test={state,ensure};'
 );
 vm.runInNewContext(source,{window:browser,document:{addEventListener(){}}});
+vm.runInNewContext(read('gym-exercise-media.js'),{window:browser,URL});
+assert(browser.GymExerciseMedia.groups.includes('Bizeps'));
+assert(browser.GymExerciseMedia.groups.includes('Trizeps'));
+assert.equal(browser.GymExerciseMedia.meta('Beinpresse').group,'Beine');
+
 browser.__test.state();
 assert.equal(state.exercises.find(e=>e.id==='old-side').archivedAlias,true);
 assert.equal(state.workouts[0].entries[0].sets[0].w,66);
@@ -32,6 +43,15 @@ assert.equal(browser.__test.ensure('Rudern einarmig').id,'old-main');
 const size=state.exercises.length;
 browser.__test.state();
 assert.equal(state.exercises.length,size);
+assert.equal(state.settings.exerciseLibraryV3,true);
+assert(state.exercises.some(x=>x.name==='Dips unterstützt'));
+const custom={id:'custom-photo',name:'Mein Bizepsgerät',type:'weight',muscleGroup:'Bizeps',primaryMuscles:'Bizeps brachii',imageData:'data:image/jpeg;base64,AAAA'};
+state.exercises.push(custom);
+assert.equal(browser.GymExerciseMedia.meta(custom.name).group,'Bizeps');
+assert(browser.GymExerciseMedia.picture(custom.name).includes('gl-user-exercise-photo'));
+assert.equal(JSON.parse(JSON.stringify(state)).exercises.at(-1).imageData,custom.imageData);
+assert.equal(browser.GymExerciseMedia.validImage('javascript:alert(1)'),false);
+
 const html=read('index.html'),main=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert(main,'Inline script found');
 new Function(main);
@@ -39,5 +59,11 @@ assert.match(main,/data-entry-note/);
 assert.match(main,/data-side-mode/);
 assert.doesNotMatch(main,/data-k="rir"/);
 assert.match(html,/gym-exercise-catalog\.js/);
+assert.match(html,/gym-exercise-media\.js/);
+assert.match(main,/exercisePickerCategory/);
+assert.match(main,/exerciseImageFile/);
+assert.match(main,/exerciseCategory/);
+
 assert.match(read('sw.js'),/gym-exercise-catalog\.js/);
-console.log('GymLog smoke tests passed. Historical exercises and notes preserved.');
+assert.match(read('sw.js'),/gym-exercise-media\.js/);
+console.log('GymLog smoke tests passed. 74 exercises, pictures, categories and historical notes preserved.');
