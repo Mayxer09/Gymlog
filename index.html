@@ -150,7 +150,7 @@
   <button class="navbtn" data-nav="settings"><span class="ico">⚙</span>Mehr</button>
 </nav>
 
-<div class="modal-wrap" id="exercisePickerModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übung auswählen</h2><button class="xbtn" data-close="exercisePickerModal">✕</button></div><div id="exercisePickerList"></div><button class="btn secondary full" id="newExerciseFromPicker">＋ Neue Übung erstellen</button></div></div>
+<div class="modal-wrap" id="exercisePickerModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übung auswählen</h2><button class="xbtn" data-close="exercisePickerModal">✕</button></div><div class="field"><label>Übung oder Muskel suchen</label><input class="input" id="exercisePickerSearch" type="search" placeholder="z.B. Rücken, Rudern, Beinpresse"></div><div id="exercisePickerList"></div><button class="btn secondary full" id="newExerciseFromPicker">＋ Neue Übung erstellen</button></div></div>
 <div class="modal-wrap" id="exerciseFormModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2 id="exerciseFormTitle">Neue Übung</h2><button class="xbtn" data-close="exerciseFormModal">✕</button></div>
   <input type="hidden" id="exerciseEditId">
   <div class="field"><label>Name</label><input class="input" id="exerciseName" placeholder="z.B. Brustpresse"></div>
@@ -419,7 +419,8 @@ window.GymLogBridge={getState:()=>state,save,renderAll,renderWorkoutEntries,rend
 load().then(()=>{window.GymLogBridge.ready=true;document.dispatchEvent(new Event('gymlog-ready'))});
 })();
 </script>
-  <script src="gym-enhancements.js?v=20261201-2" defer></script>
+  <script src="gym-exercise-catalog.js?v=20261208" defer></script>
+  <script src="gym-enhancements.js?v=20261208" defer></script>
   <script src="gym-nutrition.js?v=20261201-2" defer></script>
 </body>
 </html>
