@@ -252,10 +252,50 @@ function setRowHtml(s,i,ex){
 }
 function blankSet(){return {id:uid(),w:'',reps:'',repsL:'',repsR:'',level:'',minutes:'',rir:'',done:false,pr:false}}
 function bindEntryEvents(){
- $$('[data-remove-entry]').forEach(b=>b.onclick=()=>{const card=b.closest('[data-entry]');const entry=state.activeWorkout.entries.find(e=>e.id===card.dataset.entry);if(entry.sets.some(s=>s.done||s.w||s.reps||s.repsL||s.repsR||s.level||s.minutes)){if(!confirm('Übung inklusive der eingetragenen Sätze entfernen?'))return}state.activeWorkout.entries=state.activeWorkout.entries.filter(e=>e.id!==card.dataset.entry);save();renderWorkoutEntries()});
- $$('[data-add-set]').forEach(b=>b.onclick=()=>{const entry=state.activeWorkout.entries.find(e=>e.id===b.closest('[data-entry]').dataset.entry);const prev=entry.sets.at(-1);const n=blankSet();if(prev){n.w=prev.w;if(prev.level!==undefined)n.level=prev.level;n.rir=''}entry.sets.push(n);save();renderWorkoutEntries()});
- $$('[data-entry] .setrow input').forEach(inp=>inp.oninput=()=>{const card=inp.closest('[data-entry]'),row=inp.closest('[data-set]'),entry=state.activeWorkout.entries.find(e=>e.id===card.dataset.entry),set=entry.sets.find(s=>s.id===row.dataset.set);set[inp.dataset.k]=inp.value;save()});
- $$('[data-check]').forEach(b=>b.onclick=()=>{const card=b.closest('[data-entry]'),row=b.closest('[data-set]'),entry=state.activeWorkout.entries.find(e=>e.id===card.dataset.entry),set=entry.sets.find(s=>s.id===row.dataset.set),ex=state.exercises.find(x=>x.id===entry.exerciseId)||entry.exerciseSnapshot;if(!set.done){if(!validSet(set,ex)){toast(ex.type==='cardio'?'Stufe und Minuten ergänzen':'Gewicht/Wiederholungen ergänzen');return}set.done=true;if(ex.type==='bodyweight' && set.bw==null)set.bw=+state.settings.bodyWeight||0;const historicalBest=ex.type==='cardio'?0:getHistoricalBestE1RM(ex.id,state.activeWorkout.start);const val=ex.type==='cardio'?0:calcE1RM(set,ex);if(ex.type!=='cardio'&&val>historicalBest+0.01){set.pr=true;state.totalPRs=(state.totalPRs||0)+1;toast('Neuer persönlicher Rekord 🎉')}}else set.done=false;save();renderWorkoutEntries()})
+ const findEntry=el=>state.activeWorkout.entries.find(e=>e.id===el.closest('[data-entry]')?.dataset.entry);
+ $$('[data-remove-entry]').forEach(b=>b.onclick=()=>{
+  const entry=findEntry(b);
+  if(!entry)return;
+  if(entry.sets.some(s=>s.done||s.w||s.reps||s.repsL||s.repsR||s.level||s.minutes)&&!confirm('Übung inklusive eingetragener Sätze entfernen?'))return;
+  state.activeWorkout.entries=state.activeWorkout.entries.filter(e=>e.id!==entry.id);save();renderWorkoutEntries();
+ });
+ $$('[data-add-set]').forEach(b=>b.onclick=()=>{
+  const entry=findEntry(b);if(!entry)return;
+  const last=entry.sets.at(-1),n=blankSet();
+  if(last){n.w=last.w;n.level=last.level??'';n.minutes=last.minutes??''}
+  entry.sets.push(n);save();renderWorkoutEntries();
+ });
+ $$('[data-entry] .setrow input').forEach(inp=>inp.oninput=()=>{
+  const entry=findEntry(inp),set=entry?.sets.find(x=>x.id===inp.closest('[data-set]').dataset.set);
+  if(!set)return;set[inp.dataset.k]=inp.value;save();
+ });
+ $$('[data-side-mode]').forEach(control=>control.onchange=()=>{
+  const entry=findEntry(control);if(!entry)return;
+  const ex=sessionExercise(entry),next=control.value==='single';
+  if(ex.unilateral===next)return;
+  if(entry.sets.some(x=>x.done)){toast('Bereits abgeschlossene Sätze können nicht umgestellt werden');control.value=ex.unilateral?'single':'both';return}
+  if(entry.sets.some(x=>x.reps||x.repsL||x.repsR)&&!confirm('Wechsel der Ausführung: Eingetragene Wiederholungen zurücksetzen? Gewicht bleibt erhalten.')){control.value=ex.unilateral?'single':'both';return}
+  entry.unilateral=next;
+  entry.sets.forEach(set=>{set.reps='';set.repsL='';set.repsR=''});
+  save();renderWorkoutEntries();
+ });
+ $$('[data-entry-note]').forEach(input=>input.oninput=()=>{
+  const entry=findEntry(input);if(!entry)return;entry.note=input.value.slice(0,500);save();
+ });
+ $$('[data-check]').forEach(b=>b.onclick=()=>{
+  const entry=findEntry(b),set=entry?.sets.find(x=>x.id===b.closest('[data-set]').dataset.set);
+  if(!entry||!set)return;
+  const ex=sessionExercise(entry);
+  if(!set.done){
+   if(!validSet(set,ex)){toast(ex.type==='cardio'?'Stufe und Minuten ergänzen':'Gewicht/Wiederholungen ergänzen');return}
+   set.done=true;
+   if(ex.type==='bodyweight'&&set.bw==null)set.bw=+state.settings.bodyWeight||0;
+   const historicalBest=ex.type==='cardio'?0:getHistoricalBestE1RM(ex.id,state.activeWorkout.start,ex.unilateral);
+   const val=ex.type==='cardio'?0:calcE1RM(set,ex);
+   if(ex.type!=='cardio'&&val>historicalBest+0.01){set.pr=true;state.totalPRs=(state.totalPRs||0)+1;toast('Neuer persönlicher Rekord 🎉')}
+  }else set.done=false;
+  save();renderWorkoutEntries();
+ });
 }
 function validSet(s,ex){if(ex.type==='cardio')return s.level!==''&&s.minutes!==''&&Number.isFinite(+s.level)&&+s.level>=0&&+s.level<=30&&+s.minutes>0&&+s.minutes<=600;const weightOk=ex.type==='bodyweight'||s.w!=='';if(ex.unilateral)return weightOk&&(+s.repsL>0)&&(+s.repsR>0);return weightOk&&(+s.reps>0)}
 function wStart(){return state.activeWorkout?.start}
@@ -296,10 +336,24 @@ function repsFor(set,ex){return ex.unilateral?((+set.repsL||0)+(+set.repsR||0))/
 function volumeFor(set,ex){if(ex.type==='cardio')return 0;const ew=effectiveWeight(set,ex);return ex.unilateral?ew*((+set.repsL||0)+(+set.repsR||0)):ew*(+set.reps||0)}
 function calcE1RM(set,ex){if(ex.type==='cardio')return 0;const r=repsFor(set,ex),w=effectiveWeight(set,ex);if(!w||!r)return 0;return w*(1+r/30)}
 function bestSet(sets,ex){return (sets||[]).filter(s=>s.done).reduce((best,s)=>!best||calcE1RM(s,ex)>calcE1RM(best,ex)?s:best,null)}
-function setLabel(s,ex){if(ex.type==='cardio')return `Stufe ${s.level??'–'} · ${s.minutes??'–'} Min.`;const w=ex.type==='bodyweight'?(+s.w?`BW${+s.w>0?'+':''}${s.w}`:'BW'):`${s.w}kg`;const r=ex.unilateral?`${s.repsL}/${s.repsR}`:s.reps;return `${w}×${r}${s.rir!==''?` @RIR ${s.rir}`:''}`}
-function getPreviousPerformance(exId,beforeIso){return state.workouts.filter(w=>new Date(w.start)<new Date(beforeIso)).sort((a,b)=>new Date(b.start)-new Date(a.start)).map(w=>w.entries.find(e=>e.exerciseId===exId)).find(Boolean)||null}
-function getHistoricalBestE1RM(exId,beforeIso){const ex=exerciseById(exId)||state.workouts.flatMap(w=>w.entries).find(e=>e.exerciseId===exId)?.exerciseSnapshot;if(!ex)return 0;let best=0;state.workouts.filter(w=>new Date(w.start)<new Date(beforeIso)).forEach(w=>{const e=w.entries.find(x=>x.exerciseId===exId);(e?.sets||[]).forEach(s=>best=Math.max(best,calcE1RM(s,ex)))});return best}
-
+function setLabel(s,ex){
+ if(ex.type==='cardio')return `Stufe ${s.level??'–'} · ${s.minutes??'–'} Min.`;
+ const w=ex.type==='bodyweight'?(+s.w?`BW${+s.w>0?'+':''}${s.w}`:'BW'):`${s.w}kg`;
+ const reps=ex.unilateral?`${s.repsL}/${s.repsR}`:s.reps;
+ return `${w}×${reps}${ex.unilateral?' L/R':''}`;
+}
+function getPreviousPerformance(exId,beforeIso,unilateral){
+ return state.workouts.filter(w=>new Date(w.start)<new Date(beforeIso)).sort((a,b)=>new Date(b.start)-new Date(a.start)).map(w=>w.entries.find(e=>e.exerciseId===exId&&(unilateral==null||sessionExercise(e).unilateral===unilateral))).find(Boolean)||null;
+}
+function getHistoricalBestE1RM(exId,beforeIso,unilateral){
+ let best=0;
+ state.workouts.filter(w=>new Date(w.start)<new Date(beforeIso)).forEach(w=>{
+  const e=w.entries.find(x=>x.exerciseId===exId);if(!e)return;
+  const ex=sessionExercise(e);if(unilateral!=null&&ex.unilateral!==unilateral)return;
+  (e.sets||[]).filter(s=>s.done).forEach(s=>best=Math.max(best,calcE1RM(s,ex)));
+ });
+ return best;
+}
 function renderHistory(){
   const list=state.workouts.slice().sort((a,b)=>new Date(b.start)-new Date(a.start));
   $('#historyList').innerHTML=list.length?list.map(w=>`<div class="card history-workout">
