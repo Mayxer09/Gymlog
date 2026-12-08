@@ -55,3 +55,16 @@ Die Pläne beginnen mit **Laufband (Stufe + Minuten)**, standardmässig 5,5 / 10
 
 ## Trainingsdauer nachträglich korrigieren
 Wenn du GymLog erst nach dem Training beendet hast, kann die angezeigte Dauer zu lang sein. Unter **Verlauf** lässt sich bei jedem abgeschlossenen Training mit dem **Stift ✎** die tatsächlich trainierte Dauer in Minuten (1–600) eintragen. Die Änderung betrifft nur die Dauer; alle Übungen und Sätze bleiben erhalten. Bei Trainingseinheiten über zwei Stunden fragt GymLog beim Abschliessen zusätzlich nach der tatsächlichen Dauer. Beim Aktualisieren auf dem iPhone die Web-App vollständig schliessen und neu öffnen. Vor dem Update empfiehlt sich ein JSON-Backup.
+
+## Trainingsbibliothek & Geräteeinstellungen (Dezember 2026)
+- **41 bebilderte Übungen**: eigener einheitlicher SVG-Stil, in GymLog offline verfügbar. Jede Anleitung zeigt Hauptmuskeln, weitere beteiligte Muskeln und einen kurzen Ausführungshinweis. Die Skizzen sind schematisch und ersetzen keine persönliche Technik-Einweisung.
+- **RIR-Eingabe entfernt**: Im laufenden Training gibt es stattdessen pro Übung ein Textfeld **Geräte-Einstellung / Notiz** für z.B. Sitzstufe 4, Lehne 2, Griffposition. Beim nächsten Training mit derselben Übung und Ausführung wird die letzte Notiz vorbefüllt. Alte RIR-Werte bleiben in bestehenden JSON-Backups gespeichert, werden aber nicht mehr angezeigt.
+- **Einseitig/beidseitig**: Bei Kraftübungen innerhalb der laufenden Übung zwischen **Beidseitig** und **Einseitig (Links/Rechts)** wählen. Die Links-/Rechts-Variante erfasst Wiederholungen getrennt; der Gewichts-Eintrag bezieht sich auf das Trainingsgewicht für die gewählte Übung. Bei bereits abgeschlossenen Sätzen ist der Modus gesperrt. Beim Wechsel vor dem Abschluss werden nur die Wiederholungen zurückgesetzt, die Gewichte bleiben.
+- **Keine doppelten Rudern-/Bein-Varianten** für neue Trainings: Frühere Namen wie „Rudern einarmig“ und „Beinstrecker einbeinig“ erscheinen nicht mehr zusätzlich im Übungsauswahldialog. Alte Übungen und Trainingsverläufe bleiben vollständig in der lokalen Datenbank erhalten; bei bestehenden Plänen werden die Namen auf die Grundübung umgestellt und die einseitige Ausführung aktiviert.
+- **Fortschritt**: Beidseitige und einseitige Ausführung können gefiltert werden. Für einseitige Übungen wird die niedrigere der beiden Wiederholungszahlen als konservative Grundlage für e1RM verwendet; das Trainingsvolumen zählt beide Seiten.
+- **CSV-Export**: enthält Ausführung und Gerätenotizen anstelle der bisherigen RIR-Spalte. Das JSON-Backup behält den vollständigen Datenbestand bei.
+
+Für die Sicherheit deiner bisherigen lokalen Trainingsdaten **vor einem App-Update ein JSON-Backup exportieren**. Die neue Funktionalität ändert keine historischen Satz- oder Gewichtsangaben. Die Designfarben werden mit diesem Update nicht verändert.
+
+### Entwicklungsprüfung
+Auf dem Computer mit Node.js: `node tests/exercise-catalog.test.js`. Ein vollständiger Test der iPhone-Home-Screen-Web-App mit deinen lokalen Daten muss noch separat erfolgen.

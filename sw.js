@@ -1,7 +1,8 @@
-const CACHE='gymlog-red-v6';
+const CACHE='gymlog-red-v7';
 const ASSETS=[
   './',
   './index.html',
+  './gym-exercise-catalog.js',
   './gym-enhancements.js',
   './gym-enhancements.css',
   './gym-nutrition.js',
@@ -19,10 +20,17 @@ self.addEventListener('activate',e=>e.waitUntil(Promise.all([
   caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
 ])));
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{
-    const copy=resp.clone();
-    caches.open(CACHE).then(c=>c.put(e.request,copy));
-    return resp;
-  }).catch(()=>caches.match('./index.html'))));
+ if(e.request.method!=='GET')return;
+ // External APIs and images are handled by the browser, not cached by GymLog.
+ if(new URL(e.request.url).origin!==self.location.origin)return;
+ e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(cached=>{
+  if(cached)return cached;
+  return fetch(e.request).then(response=>{
+   if(response.ok){const clone=response.clone();caches.open(CACHE).then(c=>c.put(e.request,clone)).catch(()=>{});}
+   return response;
+  }).catch(()=>{
+   if(e.request.mode==='navigate')return caches.match('./index.html');
+   return Response.error();
+  });
+ }));
 });
