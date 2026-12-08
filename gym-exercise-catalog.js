@@ -42,7 +42,40 @@ const raw=[
 ['Reverse Crunch','Bauch','Gerader Bauchmuskel','Hüftbeuger','Becken leicht anheben, ohne Schwung in den Beinen.','lying','body','Bauchmuskelmaschine'],
 ['Cable Crunch','Bauch','Gerader Bauchmuskel','Schräge Bauchmuskeln','Am Seil kniend die Rippen Richtung Becken bewegen.','crunch','cable','Bauchmuskelmaschine'],
 ['Plank','Bauch','Rumpfmuskulatur','Gesäss, Schulter','Bauch anspannen, Körper stabil halten, ruhig atmen.','pushup','body','Bauchmuskelmaschine'],
-['Rückenstrecker','Rücken','Rückenstrecker','Gesäss, hintere Oberschenkel','Langsam aufrichten und nicht überstrecken.','bendrow','machine','Rudern']
+['Rückenstrecker','Rücken','Rückenstrecker','Gesäss, hintere Oberschenkel','Langsam aufrichten und nicht überstrecken.','bendrow','machine','Rudern'],
+["Schrägbrustpresse Maschine","Brust","Obere Brust","Trizeps, vordere Schulter","Sitz passend einstellen und Griffe kontrolliert nach vorne drücken.","seatpush","machine","Schrägbankdrücken Kurzhanteln"],
+["Brust-Dips Maschine","Brust","Unterer Brustmuskel","Trizeps","Griffe kontrolliert nach unten drücken, Schulter stabil.","dip","machine","Brustpresse"],
+["Brustpresse am Kabel","Brust","Grosser Brustmuskel","Trizeps","Griffe auf Brusthöhe nach vorne drücken.","standpush","cable","Brustpresse"],
+["Negativ-Bankdrücken Kurzhanteln","Brust","Unterer Brustmuskel","Trizeps","Nur an einer geeigneten Bank kontrolliert drücken.","lying","dumbbell","Brustpresse"],
+["Latzug neutraler Griff","Rücken","Latissimus","Bizeps","Griff Richtung obere Brust ziehen.","pulldown","cable","Latzug"],
+["Latzug Maschine","Rücken","Latissimus","Bizeps","Bewegung langsam und ohne Schwung.","pulldown","machine","Latzug"],
+["Brustgestütztes Rudern","Rücken","Latissimus, Rhomboiden","Bizeps","Brust am Polster, Ellbogen zurückführen.","seatpull","machine","Rudern"],
+["Pullover Maschine","Rücken","Latissimus","Trizeps langer Kopf","Arme kontrolliert nach unten führen.","pullover","machine","Latzug"],
+["Shrugs Kurzhanteln","Schultern","Oberer Trapezmuskel","Schulterblattheber","Schultern kontrolliert hochziehen, nicht kreisen.","stand","dumbbell","Reverse Butterfly"],
+["Kabel-Seitheben","Schultern","Seitliche Schulter","Trapezmuskel","Arm ohne Schwung bis Schulterhöhe anheben.","lateral","cable","Seitenheben Kurzhanteln"],
+["Frontheben Kurzhanteln","Schultern","Vordere Schulter","Obere Brust","Hanteln ohne Schwung vor dem Körper anheben.","frontraise","dumbbell","Schulterpresse Maschine"],
+["Reverse Flys am Kabel","Schultern","Hintere Schulter","Rhomboiden","Kabelzüge überkreuz greifen und Arme öffnen.","seatpull","cable","Reverse Butterfly"],
+["Schrägbank-Curls","Bizeps","Bizeps brachii","Brachialis","Arme an der Bank ruhig halten, kontrolliert beugen.","curl","dumbbell","Hammercurls"],
+["Konzentrationscurls","Bizeps","Bizeps brachii","Brachialis","Ellbogen am Oberschenkel abstützen.","curl","dumbbell","Bizepscurls Kurzhanteln"],
+["Scott-Curls SZ-Stange","Bizeps","Bizeps brachii","Brachialis","Oberarme am Scottpolster lassen.","curl","barbell","Kabelzug Bizeps"],
+["Bizepscurls Maschine","Bizeps","Bizeps brachii","Brachialis","Sitz und Oberarmpolster einstellen.","curl","machine","Kabelzug Bizeps"],
+["Trizepsstrecken Kabel über Kopf","Trizeps","Langer Trizepskopf","Übriger Trizeps","Mit ruhigen Oberarmen die Ellbogen strecken.","overhead","cable","Überkopf-Trizepsstrecken"],
+["Dips unterstützt","Trizeps","Trizeps brachii","Brust, vordere Schulter","Stützgewicht und Schulterposition einstellen.","dip","machine","Trizepsmaschine"],
+["Enges Bankdrücken","Trizeps","Trizeps brachii","Brust","Handgelenke gerade und Ellbogen kontrolliert führen.","lying","barbell","Kabelzug Trizeps"],
+["Liegender Beinbeuger","Beine","Hintere Oberschenkel","Waden","Becken am Polster halten, Unterschenkel anwinkeln.","legcurl","machine","Beinbeuger"],
+["Beinpresse horizontal","Beine","Quadrizeps, Gesäss","Hintere Oberschenkel","Knie und Zehen in die gleiche Richtung führen.","legpress","machine","Beinpresse"],
+["Pendulum Squat Maschine","Beine","Quadrizeps","Gesäss","Nur so tief wie angenehm bewegen.","squat","machine","Beinpresse"],
+["Smith-Machine Kniebeuge","Beine","Quadrizeps","Gesäss","Knie folgen den Zehen, kontrolliert beugen.","squat","machine","Beinpresse"],
+["Wadenheben sitzend","Beine","Schollenmuskel","Wadenmuskel","Fersen ruhig heben und senken.","calf","machine","Wadenheben Maschine"],
+["Wadenheben stehend","Beine","Wadenmuskel","Schollenmuskel","Fersen ohne Federn heben und senken.","calf","machine","Wadenheben Maschine"],
+["Glute Kickback Maschine","Beine","Grosser Gesässmuskel","Hintere Oberschenkel","Bein nach hinten führen, Becken ruhig lassen.","kickback","machine","Glute Drive Maschine"],
+["Seitliche Bauchmaschine","Bauch","Schräge Bauchmuskeln","Gerader Bauchmuskel","Rumpf langsam seitlich bewegen.","crunch","machine","Bauchmuskelmaschine"],
+["Hängendes Knieheben","Bauch","Gerader Bauchmuskel","Hüftbeuger","Knie kontrolliert hochziehen, nicht schwingen.","kneeup","body","Reverse Crunch"],
+["Woodchopper Kabel","Bauch","Schräge Bauchmuskeln","Rumpfstabilisatoren","Kabel langsam diagonal ziehen.","woodchop","cable","Cable Crunch"],
+["Ab Wheel","Bauch","Rumpfmuskulatur","Schultern","Nur so weit ausrollen, wie Rücken stabil bleibt.","pushup","body","Plank"],
+["Crosstrainer","Cardio","Beine, Herz-Kreislauf","Arme","Gleichmässig bewegen und ruhig atmen.","stepper","machine","Laufband"],
+["Ergometer","Cardio","Beine, Herz-Kreislauf","Gesäss","Sitz so einstellen, dass das Knie unten leicht gebeugt ist.","bike","machine","Laufband"],
+["Stepper","Cardio","Beine, Herz-Kreislauf","Gesäss, Waden","Gleichmässig treten ohne Abstützen.","stepper","machine","Laufband"]
 ];
 const escape=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const normalize=n=>String(n||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
@@ -66,13 +99,13 @@ function find(name){const key=normalize(canonical(name));return catalog.get(key)
 function svg(name){
  const e=find(name),group=e.group,pose=e.pose;
  const color='#ff536b',base='#dce1e7',equipment='#808995',line='#f6edf1';
- const sitting=['seated','seatpull','seatpush','legpress','legextension','legcurl','crunch'].includes(pose);
+ const sitting=['seated','seatpull','seatpush','legpress','legextension','legcurl','crunch','pulldown','pullover','bike','dip'].includes(pose);
  const lying=['lying','incline','pushup'].includes(pose);
  const bend=pose==='bendrow';
  const head=sitting?'<circle cx="77" cy="44" r="11"/>':lying?'<circle cx="44" cy="80" r="10"/>':bend?'<circle cx="66" cy="45" r="10"/>':'<circle cx="76" cy="35" r="11"/>';
  let body='';
  if(sitting){
-  body='<path d="M75 58L90 101L122 102L143 119M90 101L112 119M82 70L101 83L133 70M82 70L108 67L134 59"/>';
+  body=pose==='legpress'?'<path d="M56 52L89 92L130 91L161 72M89 92L101 122M58 65L79 83L112 75"/>':pose==='legextension'?'<path d="M75 58L88 97L135 95L164 91M88 97L114 123M81 71L111 82L133 73"/>':pose==='legcurl'?'<path d="M75 58L90 100L125 103L132 75M90 100L109 121M80 67L105 83L127 68"/>':pose==='pulldown'?'<path d="M76 56L88 100L122 103L143 121M88 100L108 119M78 66L62 38L64 20M82 65L101 38L98 20"/>':pose==='seatpull'?'<path d="M75 58L88 100L123 101L142 119M88 100L111 119M77 69L109 77L134 60M81 69L117 91L141 85"/>':'<path d="M75 58L90 101L122 102L143 119M90 101L112 119M82 70L101 83L133 70M82 70L108 67L134 59"/>';
  }else if(lying){
   body=pose==='pushup'?'<path d="M52 83L104 77L152 96M90 78L111 116M63 82L63 115"/>':
   '<path d="M56 83L107 80L155 85M85 82L88 115M109 82L140 110M84 82L79 47L83 28"/>';

@@ -14,7 +14,8 @@ const presets=[
 ['Brustpresse',3,'8–12','59–61 kg'],['Latzug',3,'8–12','59–61 kg'],['Beinpresse',3,'10–15','leicht testen'],['Beinbeuger',2,'10–15','leicht testen'],['Seitenhebmaschine (einseitig)',2,'10–15','75–80 kg'],['Kabelzug Bizeps',3,'8–12','22–27 kg'],['Kabelzug Trizeps',3,'10–15','27–32 kg'],['Bauchmuskelmaschine',2,'10–15','75–80 kg']]}
 ];
 let selected='',metric='weight',modeFilter='all';
-const isCardioName=name=>norm(name).startsWith('laufband');
+const isTreadmill=name=>norm(name).startsWith('laufband');
+const isCardioName=name=>isTreadmill(name)||catalog?.find(name)?.group==='Cardio';
 const treadmillItem=(name='Laufband')=>({name,sets:1,reps:'10 Minuten',hint:'Stufe 5,5 · 10 Minuten',level:5.5,minutes:10});
 function state(){
  const s=G().getState();let changed=false;
@@ -26,8 +27,8 @@ function state(){
   const used=s.exercises.find(e=>norm(e.name)==='laufband'&&e.type!=='cardio');
   const hasOld=used&&s.workouts.some(w=>w.entries?.some(x=>x.exerciseId===used.id));
   const treadmillName=hasOld?'Laufband (Stufe/Minuten)':'Laufband';
-  for(const p of s.plans)if(Array.isArray(p.items)&&!p.items.some(a=>isCardioName(a.name)))p.items.unshift(treadmillItem(treadmillName));
-  if(!s.exercises.some(e=>e.type==='cardio'&&isCardioName(e.name))){
+  for(const p of s.plans)if(Array.isArray(p.items)&&!p.items.some(a=>isTreadmill(a.name)))p.items.unshift(treadmillItem(treadmillName));
+  if(!s.exercises.some(e=>e.type==='cardio'&&isTreadmill(e.name))){
    if(used&&!hasOld){used.type='cardio';used.unilateral=false;}
    else s.exercises.push({id:uid(),name:treadmillName,type:'cardio',repMin:1,repMax:30,unilateral:false});
   }
@@ -58,6 +59,20 @@ function state(){
   }
   s.settings.exerciseLibraryV2=true;changed=true;
  }
+ if(!s.settings.exerciseLibraryV3&&catalog){
+  for(const item of catalog.list){
+   let ex=s.exercises.find(e=>norm(e.name)===norm(item.name));
+   if(!ex){
+    ex={id:uid(),name:item.name,type:item.group==='Cardio'?'cardio':'weight',repMin:8,repMax:12,unilateral:false,muscleGroup:item.group,primaryMuscles:item.primary,secondaryMuscles:item.secondary};
+    s.exercises.push(ex);
+   }else{
+    ex.muscleGroup=ex.muscleGroup||item.group;
+    ex.primaryMuscles=ex.primaryMuscles||item.primary;
+    ex.secondaryMuscles=ex.secondaryMuscles||item.secondary;
+   }
+  }
+  s.settings.exerciseLibraryV3=true;changed=true;
+ }
  if(changed)G().save();
  return s;
 }
@@ -65,48 +80,83 @@ function ensure(name){
  const s=state();
  if(!isCardioName(name)&&catalog)name=catalog.canonical(name);
  let ex=s.exercises.find(e=>!e.archivedAlias&&norm(e.name)===norm(name));
- if(ex&&isCardioName(name)&&ex.type!=='cardio'){
+ if(ex&&isTreadmill(name)&&ex.type!=='cardio'){
   const used=s.workouts.some(w=>w.entries?.some(x=>x.exerciseId===ex.id));
   if(used){name='Laufband (Stufe/Minuten)';ex=s.exercises.find(x=>norm(x.name)===norm(name));}
   else ex.type='cardio';
  }
  if(!ex){
-  const meta=catalog?.find(name);
+  const meta=window.GymExerciseMedia?.meta(name);
   ex={id:uid(),name,type:isCardioName(name)?'cardio':'weight',repMin:8,repMax:12,unilateral:false,muscleGroup:meta?.group||'Individuell',primaryMuscles:meta?.primary||''};
   s.exercises.push(ex);
  }
  return ex;
 }
-function illustration(name){
- return catalog?.svg(name)||'<svg viewBox="0 0 200 146" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="146" rx="15" fill="#21121a"/><text x="100" y="75" text-anchor="middle" fill="white">Übung</text></svg>';
-}
+function illustration(name){return window.GymExerciseMedia?.picture(name)||catalog?.svg(name)||'';}
 function guide(name){
- const meta=catalog?.find(name)||{name,primary:'Individuell',secondary:'—',tip:'Kontrolliert trainieren und Einstellungen notieren.'};
+ const details=window.GymExerciseMedia?.meta(name)||{group:'Sonstiges',primary:'Individuell',secondary:'—',tip:'Kontrolliert trainieren.'};
  const modal=document.createElement('div');modal.className='gl-overlay';
- modal.innerHTML=`<div class="gl-modal"><button class="gl-close" aria-label="Schliessen">×</button><h2>${esc(name)}</h2>
+ modal.innerHTML=`<div class="gl-modal">
+ <button class="gl-close" aria-label="Schliessen">×</button><h2>${esc(name)}</h2>
  <div class="gl-illustration">${illustration(name)}</div>
- <p><b>Hauptmuskeln:</b> ${esc(meta.primary)}</p><p><b>Zusätzlich:</b> ${esc(meta.secondary)}</p>
- <p><b>Ausführung:</b> ${esc(meta.tip)}</p>
- <p class="small">Selbst erstellte schematische SVG-Illustration – keine vollständige Technik-Anleitung. Bewegungen bei Schmerzen abbrechen.</p>
- <label>Optional eigenes Bild (HTTPS)<input class="input" id="gl-imgurl" placeholder="https://..." value="${esc(state().exerciseImages?.[name]||'')}"></label>
- <button class="btn secondary full" id="gl-imgsave">Bild speichern</button></div>`;
+ <p><b>Kategorie:</b> ${esc(details.group)}</p>
+ <p><b>Hauptmuskeln:</b> ${esc(details.primary)}</p>
+ <p><b>Weitere Muskeln:</b> ${esc(details.secondary)}</p>
+ <p><b>Ausführung:</b> ${esc(details.tip)}</p>
+ <p class="small">Die einheitlichen Illustrationen sind schematisch und ersetzen keine persönliche Anleitung.</p>
+ <div class="field"><label>Eigenes Foto hochladen (iPhone Kamera oder Fotomediathek)</label>
+ <input class="input" type="file" accept="image/*" id="gl-imgfile"></div>
+ <div class="field"><label>Oder bestehender HTTPS-Bildlink</label>
+ <input class="input" id="gl-imgurl" placeholder="https://..." value="${esc(state().exerciseImages?.[name]||'')}"></div>
+ <div class="gl-actions"><button class="btn secondary smallbtn" id="gl-imgsave">Link speichern</button>
+ <button class="btn ghost smallbtn" id="gl-imgremove">Eigenes Bild entfernen</button></div>
+ </div>`;
  document.body.append(modal);
- modal.onclick=e=>{if(e.target===modal||e.target.classList.contains('gl-close'))modal.remove()};
- const url=state().exerciseImages?.[name];
- if(url?.startsWith('https://')){const img=document.createElement('img');img.src=url;img.style='max-width:100%;max-height:230px;object-fit:contain';img.alt=name;modal.querySelector('.gl-illustration').after(img)}
+ const close=()=>modal.remove();
+ modal.onclick=e=>{if(e.target===modal||e.target.classList.contains('gl-close'))close();};
+ modal.querySelector('#gl-imgfile').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  const input=e.target;input.disabled=true;
+  try{
+   const data=await window.GymExerciseMedia.compressFile(file);
+   const ex=ensure(name);ex.imageData=data;
+   await G().save();close();guide(name);
+  }catch(err){alert('Bild konnte nicht gespeichert werden: '+err.message);}
+  finally{input.disabled=false;}
+ };
  modal.querySelector('#gl-imgsave').onclick=async()=>{
   const url=modal.querySelector('#gl-imgurl').value.trim();
-  if(url&&!url.startsWith('https://'))return alert('Nur HTTPS-Bildlinks erlaubt.');
+  if(url&&!url.startsWith('https://')){alert('Nur HTTPS-Bildlinks erlaubt.');return;}
   const s=state();s.exerciseImages=s.exerciseImages||{};
   if(url)s.exerciseImages[name]=url;else delete s.exerciseImages[name];
-  await G().save();modal.remove();guide(name);
+  await G().save();close();guide(name);
+ };
+ modal.querySelector('#gl-imgremove').onclick=async()=>{
+  const s=state(),ex=s.exercises.find(e=>norm(e.name)===norm(name));
+  if(ex)delete ex.imageData;
+  if(s.exerciseImages)delete s.exerciseImages[name];
+  await G().save();close();guide(name);
  };
 }
 function download(name,data){const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function galleryCard(ex){
+ const m=window.GymExerciseMedia?.meta(ex.name);
+ return '<button class="gl-guidecard" data-guide="'+esc(ex.name)+'" data-category="'+esc(m?.group||'Sonstiges')+'" data-name="'+esc(ex.name)+'">'+illustration(ex.name)+'<span>'+esc(ex.name)+'</span><small>'+esc(m?.primary||'Individuell')+'</small></button>';
+}
 function show(){const s=state(),p=s.plans.find(x=>x.id===selected)||s.plans[0],root=$('#gl-plans-content');if(!p){root.textContent='Neuen Plan erstellen.';return}selected=p.id;
-root.innerHTML='<label>Trainingsplan<select id="gl-select" class="input">'+s.plans.map(x=>'<option value="'+esc(x.id)+'" '+(p.id===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label><div class="card"><h3>'+esc(p.name)+'</h3>'+p.items.map((a,i)=>'<div class="gl-item"><div><b>'+(i+1)+'. '+esc(a.name)+'</b><small>'+(isCardioName(a.name)?'Stufe '+esc(a.level??5.5)+' · '+esc(a.minutes??10)+' Minuten':esc(a.sets)+' Sätze · '+esc(a.reps)+' Wdh. · '+esc(a.hint)+(a.unilateral?' · Links/rechts':''))+'</small></div><div class="gl-actions"><button class="gl-small" data-guide="'+esc(a.name)+'">ⓘ</button><button class="gl-small" title="Einseitig/Beidseitig für den Plan" data-plan-side="'+i+'">'+(a.unilateral?'L/R':'Beide')+'</button><button class="gl-small" data-alt="'+i+'">⇄</button><button class="gl-small" data-edit="'+i+'">✎</button><button class="gl-small" data-del="'+i+'">×</button></div></div>').join('')+'<div class="gl-actions"><button class="btn secondary smallbtn" id="gl-add">＋ Übung</button><button class="btn secondary smallbtn" id="gl-copy">Kopieren</button><button class="btn ghost smallbtn" id="gl-delete">Löschen</button></div><button class="btn primary full" id="gl-start">Mit diesem Plan trainieren</button></div><div class="card"><h3>Übungsbibliothek mit Bildern</h3><p class="small">Schematische Orientierung und Hinweise. Du kannst eigene Bildlinks hinterlegen.</p><div class="gl-guidegrid">'+library.map(x=>'<button class="gl-guidecard" data-guide="'+esc(x[0])+'">'+illustration(x[0])+'<span>'+esc(x[0])+'</span><small>'+esc(x[1])+'</small></button>').join('')+'</div></div>';
+root.innerHTML='<label>Trainingsplan<select id="gl-select" class="input">'+s.plans.map(x=>'<option value="'+esc(x.id)+'" '+(p.id===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label><div class="card"><h3>'+esc(p.name)+'</h3>'+p.items.map((a,i)=>'<div class="gl-item"><div><b>'+(i+1)+'. '+esc(a.name)+'</b><small>'+(isCardioName(a.name)?'Stufe '+esc(a.level??5.5)+' · '+esc(a.minutes??10)+' Minuten':esc(a.sets)+' Sätze · '+esc(a.reps)+' Wdh. · '+esc(a.hint)+(a.unilateral?' · Links/rechts':''))+'</small></div><div class="gl-actions"><button class="gl-small" data-guide="'+esc(a.name)+'">ⓘ</button><button class="gl-small" title="Einseitig/Beidseitig für den Plan" data-plan-side="'+i+'">'+(a.unilateral?'L/R':'Beide')+'</button><button class="gl-small" data-alt="'+i+'">⇄</button><button class="gl-small" data-edit="'+i+'">✎</button><button class="gl-small" data-del="'+i+'">×</button></div></div>').join('')+'<div class="gl-actions"><button class="btn secondary smallbtn" id="gl-add">＋ Übung</button><button class="btn secondary smallbtn" id="gl-copy">Kopieren</button><button class="btn ghost smallbtn" id="gl-delete">Löschen</button></div><button class="btn primary full" id="gl-start">Mit diesem Plan trainieren</button></div><div class="card"><h3>Übungsbibliothek</h3><p class="small">74 bebilderte Übungen und deine eigenen Übungen. Wähle die Muskelgruppe oder suche nach einem Namen.</p><div class="gl-guide-filters"><select id="gl-guide-category" class="input"><option value="Alle">Alle Muskelgruppen</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select><input type="search" class="input" id="gl-guide-search" placeholder="Übung suchen"></div><div class="gl-guidegrid" id="gl-guidegrid">'+s.exercises.filter(e=>!e.archivedAlias).sort((a,b)=>a.name.localeCompare(b.name,'de')).map(galleryCard).join('')+'</div></div>';
 $('#gl-select').onchange=e=>{selected=e.target.value;show()};
 root.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>guide(b.dataset.guide));
+const filterGallery=()=>{
+ const category=root.querySelector('#gl-guide-category').value,term=root.querySelector('#gl-guide-search').value.toLocaleLowerCase('de-CH').trim();
+ root.querySelectorAll('.gl-guidecard').forEach(card=>{
+  const matchCat=category==='Alle'||card.dataset.category===category;
+  const matchTerm=!term||card.dataset.name.toLocaleLowerCase('de-CH').includes(term);
+  card.hidden=!(matchCat&&matchTerm);
+ });
+};
+root.querySelector('#gl-guide-category').onchange=filterGallery;
+root.querySelector('#gl-guide-search').oninput=filterGallery;
 root.querySelectorAll('[data-plan-side]').forEach(b=>b.onclick=async()=>{const item=p.items[+b.dataset.planSide];if(isCardioName(item.name))return;item.unilateral=!item.unilateral;await G().save();show()});
 root.querySelectorAll('[data-alt]').forEach(b=>b.onclick=async()=>{const a=p.items[+b.dataset.alt],alt=library.find(x=>norm(x[0])===norm(a.name))?.[3]||'';const value=prompt('Ersatzübung eingeben (empfohlen: '+alt+'). Planvorlage wird verändert:',alt);if(!value?.trim())return;a.name=catalog?.canonical(value.trim())||value.trim();a.unilateral=/einarmig|einbeinig|einseitig/i.test(value);a.hint='Gewicht neu testen';await G().save();show()});
 root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=async()=>{const a=p.items[+b.dataset.edit];if(isCardioName(a.name)){const level=prompt('Laufband-Stufe:',String(a.level??5.5));if(level===null)return;const minutes=prompt('Laufband-Minuten:',String(a.minutes??10));if(minutes===null)return;const l=Number(level.replace(',','.')),m=Number(minutes.replace(',','.'));if(!Number.isFinite(l)||l<0||l>30||!Number.isFinite(m)||m<=0||m>600)return alert('Stufe und Minuten prüfen.');a.sets=1;a.level=l;a.minutes=m;a.reps=m+' Minuten';a.hint='Stufe '+l+' · '+m+' Minuten';}else{const rep=prompt('Sätze:',a.sets);if(rep===null)return;const n=Number(rep);if(!Number.isInteger(n)||n<1||n>12)return alert('Sätze: 1–12');a.sets=n;a.reps=prompt('Wiederholungen:',a.reps)||a.reps;a.hint=prompt('Startgewicht:',a.hint)||a.hint}await G().save();show()});
