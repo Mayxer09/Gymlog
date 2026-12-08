@@ -52,3 +52,6 @@ Die genaue Anleitung steht in [ERNAEHRUNG_UND_SCHRITTE.md](ERNAEHRUNG_UND_SCHRIT
 
 ## Cardio / Laufband
 Die Pläne beginnen mit **Laufband (Stufe + Minuten)**, standardmässig 5,5 / 10 Minuten. Im Trainingsprotokoll werden Stufe und Minuten unabhängig von Gewicht und Wiederholungen gespeichert, inklusive eigenem Verlauf.
+
+## Trainingsdauer nachträglich korrigieren
+Wenn du GymLog erst nach dem Training beendet hast, kann die angezeigte Dauer zu lang sein. Unter **Verlauf** lässt sich bei jedem abgeschlossenen Training mit dem **Stift ✎** die tatsächlich trainierte Dauer in Minuten (1–600) eintragen. Die Änderung betrifft nur die Dauer; alle Übungen und Sätze bleiben erhalten. Bei Trainingseinheiten über zwei Stunden fragt GymLog beim Abschliessen zusätzlich nach der tatsächlichen Dauer. Beim Aktualisieren auf dem iPhone die Web-App vollständig schliessen und neu öffnen. Vor dem Update empfiehlt sich ein JSON-Backup.
