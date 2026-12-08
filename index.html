@@ -307,26 +307,26 @@ $('#addExerciseBtn').onclick=()=>openExercisePicker();
 function openExercisePicker(){
  const used=new Set(state.activeWorkout?.entries.map(e=>e.exerciseId));
  const items=state.exercises.filter(e=>!used.has(e.id)&&!e.archivedAlias).sort((a,b)=>a.name.localeCompare(b.name,'de'));
- const search=$('#exercisePickerSearch');search.value='';
+ const search=$('#exercisePickerSearch'),category=$('#exercisePickerCategory');
+ search.value='';category.value='Alle';
  const draw=()=>{
-  const q=search.value.toLowerCase().trim();
+  const q=search.value.toLocaleLowerCase('de-CH').trim(),group=category.value;
   const list=items.filter(e=>{
-   const meta=window.GymExerciseCatalog?.find(e.name);
-   return !q||[e.name,meta?.group,meta?.primary,meta?.secondary].join(' ').toLowerCase().includes(q);
+   const meta=window.GymExerciseMedia?.meta(e.name);
+   return (group==='Alle'||meta?.group===group)&&(!q||[e.name,meta?.group,meta?.primary,meta?.secondary].join(' ').toLocaleLowerCase('de-CH').includes(q));
   });
   $('#exercisePickerList').innerHTML=list.length?list.map(e=>{
-   const meta=window.GymExerciseCatalog?.find(e.name);
-   const art=window.GymExerciseCatalog?.svg(e.name)||'';
-   return `<button class="list-option gl-picker-option" data-pick="${esc(e.id)}"><div class="gl-picker-visual">${art}</div><div><b>${esc(e.name)}</b><span>${esc(meta?.primary||e.muscleGroup||'Individuell')} · ${e.type==='cardio'?'Stufe / Minuten':e.repMin+'–'+e.repMax+' Wdh.'}</span></div></button>`;
+   const meta=window.GymExerciseMedia?.meta(e.name);
+   const art=window.GymExerciseMedia?.picture(e.name)||window.GymExerciseCatalog?.svg(e.name)||'';
+   return `<button class="list-option gl-picker-option" data-pick="${esc(e.id)}"><div class="gl-picker-visual">${art}</div><div><b>${esc(e.name)}</b><span>${esc(meta?.group||'Sonstiges')} · ${esc(meta?.primary||'Individuell')} · ${e.type==='cardio'?'Stufe / Minuten':e.repMin+'–'+e.repMax+' Wdh.'}</span></div></button>`;
   }).join(''):'<div class="empty" style="margin-bottom:12px">Keine passenden Übungen gefunden.</div>';
   $$('[data-pick]').forEach(b=>b.onclick=()=>{
-   const ex=state.exercises.find(e=>e.id===b.dataset.pick);
-   if(!ex)return;
+   const ex=state.exercises.find(e=>e.id===b.dataset.pick);if(!ex)return;
    state.activeWorkout.entries.push({id:uid(),exerciseId:ex.id,exerciseSnapshot:{...ex},unilateral:!!ex.unilateral,sets:Array.from({length:ex.type==='cardio'?1:3},()=>blankSet())});
    save();$('#exercisePickerModal').classList.remove('open');renderWorkoutEntries();
   });
  };
- search.oninput=draw;draw();$('#exercisePickerModal').classList.add('open');
+ search.oninput=draw;category.onchange=draw;draw();$('#exercisePickerModal').classList.add('open');
 }
 $('#newExerciseFromPicker').onclick=()=>{close('exercisePickerModal');openExerciseForm()};
 function close(id){$('#'+id).classList.remove('open')}
