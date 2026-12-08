@@ -68,3 +68,14 @@ Für die Sicherheit deiner bisherigen lokalen Trainingsdaten **vor einem App-Upd
 
 ### Entwicklungsprüfung
 Auf dem Computer mit Node.js: `node tests/exercise-catalog.test.js`. Ein vollständiger Test der iPhone-Home-Screen-Web-App mit deinen lokalen Daten muss noch separat erfolgen.
+
+## Design: Performance Dark Red (Dezember 2026)
+Variante **Performance Dark** mit **roten Akzenten**:
+- Anthrazitfarbenes, neutrales Dark-Theme statt dunkelroter Flächen
+- Rote aktive Tabs, Buttons, Kennzahlen und Marker an den Übungsillustrationen
+- Klare Karten, kontrastreichere Eingabefelder, abgerundete Bedienelemente und mobil optimierte Navigation
+- Passende iOS-/PWA-Statusleistenfarbe und neue Offline-Cachedatei
+
+Das Design wird zentral über `gym-theme-performance-red.css` eingebunden. Die bestehenden Trainings- und Ernährungsdaten, die Datenbankschlüssel und die JavaScript-Trainingsfunktionen werden durch diesen visuellen Wechsel nicht zurückgesetzt.
+
+**Hinweis:** Die Startseite kann wegen iOS-Offline-Caches erst nach vollständigem Schliessen und Neustarten der Home-Screen-App aktualisiert erscheinen. Bitte wie üblich zuerst ein JSON-Backup erstellen.
