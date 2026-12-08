@@ -151,7 +151,7 @@
   <button class="navbtn" data-nav="settings"><span class="ico">⚙</span>Mehr</button>
 </nav>
 
-<div class="modal-wrap" id="exercisePickerModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übung auswählen</h2><button class="xbtn" data-close="exercisePickerModal">✕</button></div><div class="field"><label>Muskelgruppe</label><select class="input" id="exercisePickerCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div class="field"><label>Übung oder Muskel suchen</label><input class="input" id="exercisePickerSearch" type="search" placeholder="z.B. Rücken, Rudern, Beinpresse"></div><div id="exercisePickerList"></div><button class="btn secondary full" id="newExerciseFromPicker">＋ Neue Übung erstellen</button></div></div>
+<div class="modal-wrap" id="exercisePickerModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übung auswählen</h2><button class="xbtn" data-close="exercisePickerModal">✕</button></div><div class="field"><label>Muskelgruppe</label><select class="input" id="exercisePickerCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div id="exercisePickerTabs" class="gl-category-tabs" aria-label="Muskelgruppe auswählen"></div><div class="field"><label>Übung oder Muskel suchen</label><input class="input" id="exercisePickerSearch" type="search" placeholder="z.B. Rücken, Rudern, Beinpresse"></div><div id="exercisePickerList"></div><button class="btn secondary full" id="newExerciseFromPicker">＋ Neue Übung erstellen</button></div></div>
 <div class="modal-wrap" id="exerciseFormModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2 id="exerciseFormTitle">Neue Übung</h2><button class="xbtn" data-close="exerciseFormModal">✕</button></div>
   <input type="hidden" id="exerciseEditId">
   <div class="field"><label>Name</label><input class="input" id="exerciseName" placeholder="z.B. Brustpresse"></div>
@@ -160,7 +160,7 @@
   <label class="toggle" style="margin:6px 0 18px"><input type="checkbox" id="exerciseUnilateral"><span>Standardmässig links/rechts (im Training umstellbar)</span></label>
   <div class="field"><label>Eigenes Übungsbild (iPhone-Foto oder Fotomediathek)</label><input class="input" type="file" accept="image/*" id="exerciseImageFile"><div class="small">Wird auf dem Gerät verkleinert und zusammen mit der Übung gespeichert; auch im JSON-Backup enthalten.</div></div><div id="exerciseImagePreview" class="gl-own-image-preview"></div><button class="btn ghost smallbtn" type="button" id="exerciseImageRemove">Eigenes Bild entfernen</button><button class="btn primary full" id="saveExerciseBtn" style="margin-top:12px">Übung speichern</button>
 </div></div>
-<div class="modal-wrap" id="manageExercisesModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übungsbibliothek</h2><button class="xbtn" data-close="manageExercisesModal">✕</button></div><div class="field"><label>Muskelgruppe filtern</label><select class="input" id="manageExerciseCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div id="manageExercisesList"></div><button class="btn primary full" id="newExerciseBtn">＋ Neue Übung</button></div></div>
+<div class="modal-wrap" id="manageExercisesModal"><div class="modal"><div class="modal-handle"></div><div class="row between"><h2>Übungsbibliothek</h2><button class="xbtn" data-close="manageExercisesModal">✕</button></div><div class="field"><label>Muskelgruppe filtern</label><select class="input" id="manageExerciseCategory"><option value="Alle">Alle Kategorien</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select></div><div id="manageExerciseTabs" class="gl-category-tabs" aria-label="Muskelgruppe auswählen"></div><div id="manageExercisesList"></div><button class="btn primary full" id="newExerciseBtn">＋ Neue Übung</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -226,7 +226,7 @@ function startTimer(){clearInterval(timerHandle);const tick=()=>{if(!state.activ
 function renderWorkoutEntries(){const w=state.activeWorkout;if(!w)return;$('#workoutExercises').innerHTML=w.entries.length?w.entries.map(entryHtml).join(''):'<div class="empty" style="margin-bottom:12px">Füge deine erste Übung hinzu.</div>';bindEntryEvents()}
 function sessionExercise(entry){
  const ex=state.exercises.find(x=>x.id===entry.exerciseId)||entry.exerciseSnapshot||{id:entry.exerciseId,name:'Unbekannte Übung',type:'weight',repMin:8,repMax:12,unilateral:false};
- return {...ex,unilateral:entry.unilateral??ex.unilateral??false};
+ return {...ex,name:window.GymExerciseCatalog?.canonical(ex.name)||ex.name,unilateral:entry.unilateral??ex.unilateral??false};
 }
 function entryHtml(entry,idx){
  const ex=sessionExercise(entry),prev=getPreviousPerformance(ex.id,wStart(),ex.unilateral),prevEx=prev?sessionExercise(prev):ex;
@@ -304,6 +304,14 @@ function wStart(){return state.activeWorkout?.start}
 $('#workoutNote').addEventListener('input',e=>{if(state.activeWorkout){state.activeWorkout.note=e.target.value;save()}})
 
 $('#addExerciseBtn').onclick=()=>openExercisePicker();
+function renderCategoryTabs(host,select,refresh){
+ if(!host||!select)return;
+ const categories=['Alle','Brust','Rücken','Schultern','Bizeps','Trizeps','Beine','Bauch','Cardio','Sonstiges'];
+ host.innerHTML=categories.map(name=>'<button type="button" class="gl-category-tab '+(name===select.value?'active':'')+'" data-category="'+esc(name)+'" aria-pressed="'+(name===select.value)+'">'+esc(name)+'</button>').join('');
+ host.querySelectorAll('[data-category]').forEach(button=>button.onclick=()=>{
+  select.value=button.dataset.category;refresh();
+ });
+}
 function openExercisePicker(){
  const used=new Set(state.activeWorkout?.entries.map(e=>e.exerciseId));
  const items=state.exercises.filter(e=>!used.has(e.id)&&!e.archivedAlias).sort((a,b)=>a.name.localeCompare(b.name,'de'));
@@ -326,7 +334,7 @@ function openExercisePicker(){
    save();$('#exercisePickerModal').classList.remove('open');renderWorkoutEntries();
   });
  };
- search.oninput=draw;category.onchange=draw;draw();$('#exercisePickerModal').classList.add('open');
+ search.oninput=draw;category.onchange=draw;const oldDraw=draw;const withTabs=()=>{oldDraw();renderCategoryTabs($('#exercisePickerTabs'),category,withTabs)};search.oninput=withTabs;category.onchange=withTabs;withTabs();$('#exercisePickerModal').classList.add('open');
 }
 $('#newExerciseFromPicker').onclick=()=>{close('exercisePickerModal');openExerciseForm()};
 function close(id){$('#'+id).classList.remove('open')}
@@ -414,9 +422,38 @@ function renderHistory(){
   });
 }
 
-function fillProgressSelect(){const sel=$('#progressExercise');const used=[...new Set(state.workouts.flatMap(w=>w.entries.map(e=>e.exerciseId)))];const options=state.exercises.filter(e=>used.includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name,'de'));const prev=sel.value;sel.innerHTML=options.length?options.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join(''):'<option value="">Noch keine Daten</option>';if(options.some(e=>e.id===prev))sel.value=prev}
-$('#progressExercise').onchange=renderProgress;$$('[data-metric]').forEach(b=>b.onclick=()=>{$$('[data-metric]').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentMetric=b.dataset.metric;renderProgress()});
-function exerciseSessions(exId){const ex=exerciseById(exId);if(!ex)return[];return state.workouts.map(w=>{const e=w.entries.find(x=>x.exerciseId===exId);if(!e)return null;const sx=sessionExercise(e),best=bestSet(e.sets,sx),volume=e.sets.filter(s=>s.done).reduce((a,s)=>a+volumeFor(s,sx),0);return {date:w.start,best,e1rm:best?calcE1RM(best,sx):0,volume,sets:e.sets,unilateral:sx.unilateral}}).filter(Boolean).sort((a,b)=>new Date(a.date)-new Date(b.date))}
+function exerciseFamilyIds(exId){
+ const cat=window.GymExerciseCatalog,ex=exerciseById(exId);
+ if(!ex||!cat)return new Set([exId]);
+ const key=cat.normalize(cat.canonical(ex.name));
+ return new Set(state.exercises.filter(e=>e.type===ex.type&&cat.normalize(cat.canonical(e.name))===key).map(e=>e.id));
+}
+function fillProgressSelect(){
+ const select=$('#progressExercise'),used=new Set(state.workouts.flatMap(w=>(w.entries||[]).map(e=>e.exerciseId)));
+ const options=state.exercises.filter(e=>!e.archivedAlias&&[...exerciseFamilyIds(e.id)].some(id=>used.has(id))).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+ const prev=select.value;
+ select.innerHTML=options.length?options.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join(''):'<option value="">Noch keine Daten</option>';
+ if(options.some(e=>e.id===prev))select.value=prev;
+}
+$('#progressExercise').onchange=renderProgress;
+$$('[data-metric]').forEach(b=>b.onclick=()=>{
+ $$('[data-metric]').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');currentMetric=b.dataset.metric;renderProgress();
+});
+function exerciseSessions(exId){
+ const ex=exerciseById(exId);if(!ex)return[];
+ const related=exerciseFamilyIds(exId),out=[];
+ for(const workout of state.workouts){
+  for(const entry of workout.entries||[]){
+   if(!related.has(entry.exerciseId))continue;
+   const own=sessionExercise(entry),best=bestSet(entry.sets,own);
+   if(!best)continue;
+   const volume=entry.sets.filter(set=>set.done).reduce((total,set)=>total+volumeFor(set,own),0);
+   out.push({date:workout.start,best,e1rm:calcE1RM(best,own),volume,sets:entry.sets,unilateral:own.unilateral});
+  }
+ }
+ return out.sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
 function renderProgress(){fillProgressSelect();const id=$('#progressExercise').value,ex=exerciseById(id),sessions=id?exerciseSessions(id):[];drawChart(sessions,currentMetric);if(!ex||!sessions.length){$('#progBest').textContent='–';$('#progE1rm').textContent='–';$('#progCount').textContent='0';$('#progressRows').innerHTML='<div class="empty">Noch keine Daten für diese Übung.</div>';return}const bestSession=sessions.reduce((a,b)=>b.e1rm>a.e1rm?b:a);$('#progBest').textContent=setLabel(bestSession.best,{...ex,unilateral:bestSession.unilateral});$('#progE1rm').textContent=ex.type==='cardio'?'–':fmtKg(bestSession.e1rm);$('#progCount').textContent=sessions.length;$('#progressRows').innerHTML=sessions.slice().reverse().slice(0,8).map(s=>`<div class="card workout-item"><div><b>${fmtDate(s.date)}</b><div class="workout-meta">${setLabel(s.best,{...ex,unilateral:s.unilateral})}</div></div><div style="text-align:right"><b>${ex.type==='cardio'?setLabel(s.best,ex):currentMetric==='e1rm'?fmtKg(s.e1rm):Math.round(s.volume).toLocaleString('de-CH')}</b><div class="small">${ex.type==='cardio'?'Laufband':currentMetric==='e1rm'?'e1RM':'Volumen'}</div></div></div>`).join('')}
 function drawChart(data,metric){const c=$('#progressChart'),ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#15070b';ctx.fillRect(0,0,W,H);if(!data.length){ctx.fillStyle='#d0a3ab';ctx.font='22px system-ui';ctx.textAlign='center';ctx.fillText('Noch keine Daten',W/2,H/2);return}const pad={l:62,r:22,t:22,b:52},vals=data.map(d=>d[metric]);let min=Math.min(...vals),max=Math.max(...vals);if(min===max){min*=.9;max*=1.1;if(max===0)max=1}const x=i=>data.length===1?(pad.l+W-pad.r)/2:pad.l+i*(W-pad.l-pad.r)/(data.length-1);const y=v=>H-pad.b-(v-min)*(H-pad.t-pad.b)/(max-min);ctx.strokeStyle='#4a1621';ctx.lineWidth=1;ctx.fillStyle='#d0a3ab';ctx.font='16px system-ui';ctx.textAlign='right';for(let i=0;i<4;i++){const v=min+(max-min)*i/3,yy=y(v);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.fillText(metric==='e1rm'?Math.round(v)+' kg':Math.round(v),pad.l-10,yy+5)}ctx.strokeStyle='#ff243b';ctx.lineWidth=5;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();data.forEach((d,i)=>i?ctx.lineTo(x(i),y(d[metric])):ctx.moveTo(x(i),y(d[metric])));ctx.stroke();data.forEach((d,i)=>{ctx.fillStyle='#0a0204';ctx.strokeStyle='#ff243b';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x(i),y(d[metric]),7,0,Math.PI*2);ctx.fill();ctx.stroke()});ctx.fillStyle='#d0a3ab';ctx.textAlign='center';const indices=[0,Math.floor((data.length-1)/2),data.length-1].filter((v,i,a)=>a.indexOf(v)===i);indices.forEach(i=>ctx.fillText(fmtDateShort(data[i].date),x(i),H-18))}
 
@@ -435,6 +472,7 @@ function renderManageExercises(){
   if(state.workouts.some(w=>w.entries.some(en=>en.exerciseId===b.dataset.delEx))){toast('Übung wird im Verlauf verwendet und kann nicht gelöscht werden');return;}
   if(confirm('Übung löschen?')){state.exercises=state.exercises.filter(e=>e.id!==b.dataset.delEx);save();renderManageExercises();renderAll();}
  });
+ renderCategoryTabs($('#manageExerciseTabs'),select,renderManageExercises);
  if(select)select.onchange=renderManageExercises;
 }
 $('#newExerciseBtn').onclick=()=>openExerciseForm();

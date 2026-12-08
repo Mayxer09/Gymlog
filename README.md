@@ -89,3 +89,14 @@ Das Design wird zentral über `gym-theme-performance-red.css` eingebunden. Die b
 - **Speicherung:** Fotos verbleiben lokal in der bisherigen IndexedDB; eigene Bilder, Kategorien und Trainingsdaten sind gemeinsam im **JSON-Backup** enthalten. Beim Gerätewechsel das Backup importieren. Viele Fotos erhöhen die Backupgrösse. Fotos werden nicht automatisch auf GitHub oder einen Server hochgeladen.
 - Einmalige Bibliothekserweiterung über den Marker `exerciseLibraryV3`; bestehende Übungen, Gewichte, Trainingseinträge und Gerätenotizen bleiben erhalten. Kein erneuter Import nötig.
 - **iPhone-Test:** Nach erfolgreichem GitHub-Pages-Deployment GymLog vollständig schliessen und neu öffnen. Vor dem ersten Test ein JSON-Backup exportieren. Kamera- und Home-Screen-PWA-Funktionalität sind auf einem echten iPhone zu überprüfen.
+
+## Einheitliche Übungen und Kategorien (Dezember 2026)
+- **Alle Standardbilder sind einheitliche, geschlechtsneutrale, rot-anthrazitfarbene SVG-Strichfiguren**, keine wechselnden Fotos von Männern oder Frauen. Nur ein *selbst ausgewähltes* Übungsfoto ersetzt bei dieser Übung die Zeichnung.
+- **75 eindeutige Standardübungen** inklusive Bankdrücken Langhantel, Schrägbankdrücken Langhantel, Butterflymaschine, Bizepsmaschine, Rotary Torso und Rudern Maschine.
+- **Doppelte Bezeichnungen** werden beim ersten Start zusammengeführt: z.B. Rudern/einarmiges Rudern → Rudern Maschine, Butterfly/Butterfly (gestreckte Arme) → Butterflymaschine, Bizepscurls Maschine → Bizepsmaschine, Seitliche Bauchmaschine → Rotary Torso, Schrägbankdrücken Hanteln → Schrägbankdrücken Kurzhanteln und Laufband (Stufe/Minuten) → Laufband.
+- **Wichtig:** Alte Übungs-IDs, historische Trainingssätze und Gerätenotizen werden nicht gelöscht. Falls mehrere Übungs-IDs existieren, bleiben ältere Einträge erhalten und erscheinen in den zusammengefassten Fortschrittsstatistiken. Eigene Fotos und Bildlinks alter Einträge werden beim Zusammenführen übernommen, soweit das neue Übungsbild noch nicht individuell belegt ist.
+- **Trainingspläne A/B/C**: fehlende Standardübungen werden einmalig ergänzt, identische Planpositionen entfernt und **Laufband** (Stufe/Minuten) genau einmal an die erste Position gesetzt. Der Einseitig-Modus von Rudern im Plan B bleibt wählbar.
+- **Kategorien durchblättern:** In Übungsauswahl, Übungsverwaltung und bebilderter Bibliothek kannst du per antippbaren Reitern zwischen **Alle**, Brust, Rücken, Schultern, Bizeps, Trizeps, Beine, Bauch, Cardio und Sonstiges wechseln. Die Textsuche bleibt erhalten.
+- **Sicherheitskopie:** Vor dem Update unter *Mehr → JSON Backup* einen Export erstellen. Die neue App nutzt eine einmalige Migration `exerciseLibraryV4`; die eigentlichen Trainingseinträge werden dabei nicht überschrieben.
+
+Die Korrektur wurde als JavaScript-/Migrationstest überprüft. Ein realer iPhone-Test mit deinem lokalen Verlauf ist noch erforderlich.

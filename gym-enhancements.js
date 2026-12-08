@@ -9,7 +9,7 @@ const presets=[
 {name:'Plan A – Brust & Arme',items:[
 ['Kurzhantel-Bankdrücken',3,'8–12','8–12 kg je Hand'],['Latzug',3,'8–12','59–61 kg'],['Beinpresse',3,'10–15','leicht testen'],['Beinbeuger',2,'10–15','leicht testen'],['Seitenheben Kurzhanteln',2,'12–15','3–5 kg je Hand'],['Kabelzug Bizeps',3,'8–12','22–27 kg'],['Kabelzug Trizeps',3,'10–15','27–32 kg'],['Bauchmuskelmaschine',2,'10–15','75–80 kg']]},
 {name:'Plan B – Rücken & Arme',items:[
-['Rudern einarmig',3,'8–12','59–66 kg'],['Schrägbankdrücken Kurzhanteln',3,'8–12','8–12 kg je Hand'],['Beinstrecker',3,'10–15','leicht testen'],['Beinbeuger',2,'10–15','leicht testen'],['Reverse Butterfly',2,'12–15','leicht testen'],['Hammercurls',3,'10–12','5–7 kg je Hand'],['Kabelzug Trizeps',3,'10–15','27–32 kg'],['Wadenheben Maschine',2,'12–15','leicht testen']]},
+['Rudern Maschine',3,'8–12','59–66 kg'],['Schrägbankdrücken Kurzhanteln',3,'8–12','8–12 kg je Hand'],['Beinstrecker',3,'10–15','leicht testen'],['Beinbeuger',2,'10–15','leicht testen'],['Reverse Butterfly',2,'12–15','leicht testen'],['Hammercurls',3,'10–12','5–7 kg je Hand'],['Kabelzug Trizeps',3,'10–15','27–32 kg'],['Wadenheben Maschine',2,'12–15','leicht testen']]},
 {name:'Plan C – Oberkörper & Bauch',items:[
 ['Brustpresse',3,'8–12','59–61 kg'],['Latzug',3,'8–12','59–61 kg'],['Beinpresse',3,'10–15','leicht testen'],['Beinbeuger',2,'10–15','leicht testen'],['Seitenhebmaschine (einseitig)',2,'10–15','75–80 kg'],['Kabelzug Bizeps',3,'8–12','22–27 kg'],['Kabelzug Trizeps',3,'10–15','27–32 kg'],['Bauchmuskelmaschine',2,'10–15','75–80 kg']]}
 ];
@@ -73,12 +73,81 @@ function state(){
   }
   s.settings.exerciseLibraryV3=true;changed=true;
  }
+ if(!s.settings.exerciseLibraryV4&&catalog){
+  const usage=id=>s.workouts.reduce((n,w)=>n+(w.entries||[]).filter(e=>e.exerciseId===id).length,0)
+    +(s.activeWorkout?.entries||[]).filter(e=>e.exerciseId===id).length;
+  for(const item of catalog.list){
+   const desiredType=item.group==='Cardio'?'cardio':null;
+   const matches=s.exercises.filter(e=>norm(catalog.canonical(e.name))===norm(item.name));
+   const compatible=matches.filter(e=>!desiredType||e.type===desiredType);
+   compatible.sort((a,b)=>usage(b.id)-usage(a.id)
+     ||Number(norm(b.name)===norm(item.name))-Number(norm(a.name)===norm(item.name)));
+   let primary=compatible[0];
+   if(!primary){
+    primary={id:uid(),name:item.name,type:desiredType||'weight',repMin:8,repMax:12,unilateral:false};
+    s.exercises.push(primary);
+   }
+   primary.name=item.name;
+   primary.archivedAlias=false;
+   primary.muscleGroup=item.group;
+   primary.primaryMuscles=primary.primaryMuscles||item.primary;
+   primary.secondaryMuscles=primary.secondaryMuscles||item.secondary;
+   // Keep photos, custom tips and image URLs if they were attached to an old alias.
+   for(const duplicate of compatible){
+    if(duplicate.id===primary.id)continue;
+    if(!primary.imageData&&duplicate.imageData)primary.imageData=duplicate.imageData;
+    if(!primary.exerciseTip&&duplicate.exerciseTip)primary.exerciseTip=duplicate.exerciseTip;
+   }
+   if(s.exerciseImages){
+    for(const oldName of Object.keys(s.exerciseImages)){
+     if(norm(catalog.canonical(oldName))===norm(item.name)&&!s.exerciseImages[item.name])
+      s.exerciseImages[item.name]=s.exerciseImages[oldName];
+    }
+   }
+   for(const duplicate of matches)if(duplicate.id!==primary.id)duplicate.archivedAlias=true;
+  }
+  for(const plan of s.plans){
+   if(!Array.isArray(plan.items))plan.items=[];
+   const seen=new Set(),out=[];
+   for(const entry of plan.items){
+    const old=entry.name||'',canonical=catalog.canonical(old);
+    if(/einarmig|einseitig|einbeinig/i.test(old))entry.unilateral=true;
+    entry.name=canonical;
+    const key=norm(canonical);
+    if(seen.has(key))continue;
+    seen.add(key);out.push(entry);
+   }
+   plan.items=out;
+   const planLetter=/^Plan ([ABC])\b/i.exec(plan.name||'')?.[1]?.toUpperCase();
+   const preset=presets.find(p=>p.name.startsWith('Plan '+planLetter+' '));
+   if(preset){
+    for(const row of preset.items){
+     const name=catalog.canonical(row[0]),key=norm(name);
+     if(seen.has(key))continue;
+     plan.items.push({name,sets:row[1],reps:row[2],hint:row[3],
+      unilateral:planLetter==='B'&&name==='Rudern Maschine'});
+     seen.add(key);
+    }
+   }
+   let treadmill=plan.items.find(e=>isTreadmill(e.name));
+   if(!treadmill)treadmill=treadmillItem();
+   treadmill.name='Laufband';treadmill.sets=1;
+   if(!Number.isFinite(+treadmill.level))treadmill.level=5.5;
+   if(!Number.isFinite(+treadmill.minutes)||+treadmill.minutes<=0)treadmill.minutes=10;
+   plan.items=[treadmill,...plan.items.filter(e=>!isTreadmill(e.name))];
+   if(planLetter==='B'){
+    const row=plan.items.find(e=>e.name==='Rudern Maschine');
+    if(row&&row.unilateral==null)row.unilateral=true;
+   }
+  }
+  s.settings.exerciseLibraryV4=true;changed=true;
+ }
  if(changed)G().save();
  return s;
 }
 function ensure(name){
  const s=state();
- if(!isCardioName(name)&&catalog)name=catalog.canonical(name);
+ if(catalog)name=catalog.canonical(name);
  let ex=s.exercises.find(e=>!e.archivedAlias&&norm(e.name)===norm(name));
  if(ex&&isTreadmill(name)&&ex.type!=='cardio'){
   const used=s.workouts.some(w=>w.entries?.some(x=>x.exerciseId===ex.id));
@@ -144,7 +213,7 @@ function galleryCard(ex){
  return '<button class="gl-guidecard" data-guide="'+esc(ex.name)+'" data-category="'+esc(m?.group||'Sonstiges')+'" data-name="'+esc(ex.name)+'">'+illustration(ex.name)+'<span>'+esc(ex.name)+'</span><small>'+esc(m?.primary||'Individuell')+'</small></button>';
 }
 function show(){const s=state(),p=s.plans.find(x=>x.id===selected)||s.plans[0],root=$('#gl-plans-content');if(!p){root.textContent='Neuen Plan erstellen.';return}selected=p.id;
-root.innerHTML='<label>Trainingsplan<select id="gl-select" class="input">'+s.plans.map(x=>'<option value="'+esc(x.id)+'" '+(p.id===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label><div class="card"><h3>'+esc(p.name)+'</h3>'+p.items.map((a,i)=>'<div class="gl-item"><div><b>'+(i+1)+'. '+esc(a.name)+'</b><small>'+(isCardioName(a.name)?'Stufe '+esc(a.level??5.5)+' · '+esc(a.minutes??10)+' Minuten':esc(a.sets)+' Sätze · '+esc(a.reps)+' Wdh. · '+esc(a.hint)+(a.unilateral?' · Links/rechts':''))+'</small></div><div class="gl-actions"><button class="gl-small" data-guide="'+esc(a.name)+'">ⓘ</button><button class="gl-small" title="Einseitig/Beidseitig für den Plan" data-plan-side="'+i+'">'+(a.unilateral?'L/R':'Beide')+'</button><button class="gl-small" data-alt="'+i+'">⇄</button><button class="gl-small" data-edit="'+i+'">✎</button><button class="gl-small" data-del="'+i+'">×</button></div></div>').join('')+'<div class="gl-actions"><button class="btn secondary smallbtn" id="gl-add">＋ Übung</button><button class="btn secondary smallbtn" id="gl-copy">Kopieren</button><button class="btn ghost smallbtn" id="gl-delete">Löschen</button></div><button class="btn primary full" id="gl-start">Mit diesem Plan trainieren</button></div><div class="card"><h3>Übungsbibliothek</h3><p class="small">74 bebilderte Übungen und deine eigenen Übungen. Wähle die Muskelgruppe oder suche nach einem Namen.</p><div class="gl-guide-filters"><select id="gl-guide-category" class="input"><option value="Alle">Alle Muskelgruppen</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select><input type="search" class="input" id="gl-guide-search" placeholder="Übung suchen"></div><div class="gl-guidegrid" id="gl-guidegrid">'+s.exercises.filter(e=>!e.archivedAlias).sort((a,b)=>a.name.localeCompare(b.name,'de')).map(galleryCard).join('')+'</div></div>';
+root.innerHTML='<label>Trainingsplan<select id="gl-select" class="input">'+s.plans.map(x=>'<option value="'+esc(x.id)+'" '+(p.id===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label><div class="card"><h3>'+esc(p.name)+'</h3>'+p.items.map((a,i)=>'<div class="gl-item"><div><b>'+(i+1)+'. '+esc(a.name)+'</b><small>'+(isCardioName(a.name)?'Stufe '+esc(a.level??5.5)+' · '+esc(a.minutes??10)+' Minuten':esc(a.sets)+' Sätze · '+esc(a.reps)+' Wdh. · '+esc(a.hint)+(a.unilateral?' · Links/rechts':''))+'</small></div><div class="gl-actions"><button class="gl-small" data-guide="'+esc(a.name)+'">ⓘ</button><button class="gl-small" title="Einseitig/Beidseitig für den Plan" data-plan-side="'+i+'">'+(a.unilateral?'L/R':'Beide')+'</button><button class="gl-small" data-alt="'+i+'">⇄</button><button class="gl-small" data-edit="'+i+'">✎</button><button class="gl-small" data-del="'+i+'">×</button></div></div>').join('')+'<div class="gl-actions"><button class="btn secondary smallbtn" id="gl-add">＋ Übung</button><button class="btn secondary smallbtn" id="gl-copy">Kopieren</button><button class="btn ghost smallbtn" id="gl-delete">Löschen</button></div><button class="btn primary full" id="gl-start">Mit diesem Plan trainieren</button></div><div class="card"><h3>Übungsbibliothek</h3><p class="small">Alle Übungen im gleichen Strichfiguren-Stil. Wähle «Alle» oder tippe auf eine Muskelgruppe.</p><div class="gl-guide-filters"><select id="gl-guide-category" class="input"><option value="Alle">Alle Muskelgruppen</option><option>Brust</option><option>Rücken</option><option>Schultern</option><option>Bizeps</option><option>Trizeps</option><option>Beine</option><option>Bauch</option><option>Cardio</option><option>Sonstiges</option></select><input type="search" class="input" id="gl-guide-search" placeholder="Übung suchen"></div><div class="gl-category-tabs" id="gl-guide-tabs" aria-label="Muskelgruppen"></div><div class="gl-guidegrid" id="gl-guidegrid">'+s.exercises.filter(e=>!e.archivedAlias).sort((a,b)=>a.name.localeCompare(b.name,'de')).map(galleryCard).join('')+'</div></div>';
 $('#gl-select').onchange=e=>{selected=e.target.value;show()};
 root.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>guide(b.dataset.guide));
 const filterGallery=()=>{
@@ -155,8 +224,18 @@ const filterGallery=()=>{
   card.hidden=!(matchCat&&matchTerm);
  });
 };
-root.querySelector('#gl-guide-category').onchange=filterGallery;
+const guideTabs=root.querySelector('#gl-guide-tabs');
+const categorySelect=root.querySelector('#gl-guide-category');
+const drawTabs=()=>{
+ const groups=['Alle','Brust','Rücken','Schultern','Bizeps','Trizeps','Beine','Bauch','Cardio','Sonstiges'];
+ guideTabs.innerHTML=groups.map(group=>'<button type="button" class="gl-category-tab '+(group===categorySelect.value?'active':'')+'" data-group="'+esc(group)+'" aria-pressed="'+(group===categorySelect.value)+'">'+esc(group)+'</button>').join('');
+ guideTabs.querySelectorAll('[data-group]').forEach(button=>button.onclick=()=>{
+  categorySelect.value=button.dataset.group;filterGallery();drawTabs();
+ });
+};
+categorySelect.onchange=()=>{filterGallery();drawTabs()};
 root.querySelector('#gl-guide-search').oninput=filterGallery;
+drawTabs();
 root.querySelectorAll('[data-plan-side]').forEach(b=>b.onclick=async()=>{const item=p.items[+b.dataset.planSide];if(isCardioName(item.name))return;item.unilateral=!item.unilateral;await G().save();show()});
 root.querySelectorAll('[data-alt]').forEach(b=>b.onclick=async()=>{const a=p.items[+b.dataset.alt],alt=library.find(x=>norm(x[0])===norm(a.name))?.[3]||'';const value=prompt('Ersatzübung eingeben (empfohlen: '+alt+'). Planvorlage wird verändert:',alt);if(!value?.trim())return;a.name=catalog?.canonical(value.trim())||value.trim();a.unilateral=/einarmig|einbeinig|einseitig/i.test(value);a.hint='Gewicht neu testen';await G().save();show()});
 root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=async()=>{const a=p.items[+b.dataset.edit];if(isCardioName(a.name)){const level=prompt('Laufband-Stufe:',String(a.level??5.5));if(level===null)return;const minutes=prompt('Laufband-Minuten:',String(a.minutes??10));if(minutes===null)return;const l=Number(level.replace(',','.')),m=Number(minutes.replace(',','.'));if(!Number.isFinite(l)||l<0||l>30||!Number.isFinite(m)||m<=0||m>600)return alert('Stufe und Minuten prüfen.');a.sets=1;a.level=l;a.minutes=m;a.reps=m+' Minuten';a.hint='Stufe '+l+' · '+m+' Minuten';}else{const rep=prompt('Sätze:',a.sets);if(rep===null)return;const n=Number(rep);if(!Number.isInteger(n)||n<1||n>12)return alert('Sätze: 1–12');a.sets=n;a.reps=prompt('Wiederholungen:',a.reps)||a.reps;a.hint=prompt('Startgewicht:',a.hint)||a.hint}await G().save();show()});
@@ -190,10 +269,14 @@ function graph(){
  const s=state(),id=$('#progressExercise')?.value,ex=s.exercises.find(e=>e.id===id);
  if(!ex){box.textContent='Keine Trainingsdaten für diese Übung.';return;}
  const cardio=ex.type==='cardio',points=[];
+ const canonical=id=>catalog?.canonical(s.exercises.find(e=>e.id===id)?.name||'')||'';
+ const family=catalog?.canonical(ex.name)||ex.name;
  for(const w of s.workouts){
-  const entry=w.entries?.find(e=>e.exerciseId===id),date=new Date(w.start).getTime();
+  const entry=w.entries?.find(e=>e.exerciseId===id||
+  (canonical(e.exerciseId)===family&&(s.exercises.find(x=>x.id===e.exerciseId)?.type||ex.type)===ex.type)),date=new Date(w.start).getTime();
   if(!Number.isFinite(date)||!entry)continue;
-  const unilateral=entry.unilateral??ex.unilateral;const reps=x=>unilateral?Math.min(+x.repsL||0,+x.repsR||0):+x.reps||0;
+  const origin=s.exercises.find(e=>e.id===entry.exerciseId)||entry.exerciseSnapshot||ex;
+  const unilateral=entry.unilateral??origin.unilateral??ex.unilateral;const reps=x=>unilateral?Math.min(+x.repsL||0,+x.repsR||0):+x.reps||0;
   const sets=(entry.sets||[]).filter(x=>x.done&&(cardio?(x.level!==''&&x.level!=null&&+x.level>=0&&+x.minutes>0):(+x.w>0&&reps(x)>0)));
   if(!sets.length)continue;
   if(cardio){
@@ -225,6 +308,6 @@ function graph(){
  const ticks=[data[0],data.at(-1)].filter((p,i)=>i===0||p.date!==data[0].date).map(p=>'<text x="'+x(p)+'" y="'+(H-11)+'" text-anchor="middle" fill="#b4bdc8" font-size="12">'+new Date(p.date).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit'})+'</text>').join('');
  $('#gl-graphcanvas').innerHTML='<div class="gl-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Verlauf der gewählten Übung">'+grid+'<path d="'+path+'" fill="none" stroke="#f23852" stroke-width="4" stroke-linejoin="round"/>'+dots+ticks+'</svg></div>';
 }
-function boot(){if(!G()?.ready)return;state();const panel=document.createElement('main');panel.className='screen';panel.id='gl-plans';panel.innerHTML='<div class="section-title"><h2>Trainingspläne</h2></div><div class="gl-actions"><button class="btn secondary smallbtn" id="gl-new">＋ Neuer Plan</button><button class="btn ghost smallbtn" id="gl-export">Export</button><button class="btn ghost smallbtn" id="gl-import">Import</button><input type="file" accept=".json,application/json" id="gl-planfile" hidden></div><div id="gl-plans-content"></div>';$('.app').insertBefore(panel,$('#settings'));const nav=$('#bottomnav'),button=document.createElement('button');button.className='navbtn';button.dataset.nav='gl-plans';button.innerHTML='<span class="ico">▤</span>Pläne';nav.insertBefore(button,nav.querySelector('[data-nav="settings"]'));nav.style.gridTemplateColumns='repeat(5,1fr)';button.onclick=open;const hero=document.createElement('button');hero.className='btn secondary full';hero.textContent='▤ Plan A / B / C auswählen';hero.style.marginTop='9px';$('#startBtn').after(hero);hero.onclick=open;$('#gl-new').onclick=async()=>{const name=prompt('Neuer Planname:');if(!name?.trim())return;const s=state(),p={id:uid(),name:name.trim(),items:[treadmillItem()]};s.plans.push(p);selected=p.id;await G().save();show()};$('#gl-export').onclick=()=>download('gymlog-plaene.json',JSON.stringify({plans:state().plans},null,2));$('#gl-import').onclick=()=>$('#gl-planfile').click();$('#gl-planfile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());if(!Array.isArray(obj.plans)||obj.plans.length>100)throw Error('Ungültiges Format');const s=state();for(const p of obj.plans)if(p?.name&&Array.isArray(p.items)&&p.items.length<=80)s.plans.push({id:uid(),name:String(p.name),items:p.items.map(a=>({name:catalog?.canonical(String(a.name||''))||String(a.name||''),unilateral:!!a.unilateral||/einarmig|einbeinig|einseitig/i.test(a.name),sets:isCardioName(a.name)?1:Math.max(1,Math.min(12,+a.sets||3)),reps:String(a.reps||'8–12'),hint:String(a.hint||''),...(isCardioName(a.name)?{level:Number.isFinite(+a.level)?+a.level:5.5,minutes:Number.isFinite(+a.minutes)?+a.minutes:10}:{})}))});for(const p of s.plans){if(Array.isArray(p.items)&&!p.items.some(a=>isCardioName(a.name)))p.items.unshift(treadmillItem());}await G().save();show();alert('Trainingspläne importiert.')}catch(err){alert('Planimport fehlgeschlagen: '+err.message)}e.target.value=''};const graphBox=document.createElement('div');graphBox.id='gl-graph';$('#progress').querySelector('.chart-wrap').after(graphBox);$('#progress').querySelector('.chart-wrap').style.display='none';$('#progress .seg').style.display='none';$('#progressExercise').addEventListener('change',()=>setTimeout(graph,30));document.querySelector('[data-nav="progress"]').addEventListener('click',()=>setTimeout(graph,50));new MutationObserver(live).observe($('#workoutExercises'),{childList:true});live();show();}
+function boot(){if(!G()?.ready)return;state();const panel=document.createElement('main');panel.className='screen';panel.id='gl-plans';panel.innerHTML='<div class="section-title"><h2>Trainingspläne</h2></div><div class="gl-actions"><button class="btn secondary smallbtn" id="gl-new">＋ Neuer Plan</button><button class="btn ghost smallbtn" id="gl-export">Export</button><button class="btn ghost smallbtn" id="gl-import">Import</button><input type="file" accept=".json,application/json" id="gl-planfile" hidden></div><div id="gl-plans-content"></div>';$('.app').insertBefore(panel,$('#settings'));const nav=$('#bottomnav'),button=document.createElement('button');button.className='navbtn';button.dataset.nav='gl-plans';button.innerHTML='<span class="ico">▤</span>Pläne';nav.insertBefore(button,nav.querySelector('[data-nav="settings"]'));nav.style.gridTemplateColumns='repeat(5,1fr)';button.onclick=open;const hero=document.createElement('button');hero.className='btn secondary full';hero.textContent='▤ Plan A / B / C auswählen';hero.style.marginTop='9px';$('#startBtn').after(hero);hero.onclick=open;$('#gl-new').onclick=async()=>{const name=prompt('Neuer Planname:');if(!name?.trim())return;const s=state(),p={id:uid(),name:name.trim(),items:[treadmillItem()]};s.plans.push(p);selected=p.id;await G().save();show()};$('#gl-export').onclick=()=>download('gymlog-plaene.json',JSON.stringify({plans:state().plans},null,2));$('#gl-import').onclick=()=>$('#gl-planfile').click();$('#gl-planfile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());if(!Array.isArray(obj.plans)||obj.plans.length>100)throw Error('Ungültiges Format');const s=state();for(const p of obj.plans)if(p?.name&&Array.isArray(p.items)&&p.items.length<=80)s.plans.push({id:uid(),name:String(p.name),items:p.items.map(a=>({name:catalog?.canonical(String(a.name||''))||String(a.name||''),unilateral:!!a.unilateral||/einarmig|einbeinig|einseitig/i.test(a.name),sets:isCardioName(a.name)?1:Math.max(1,Math.min(12,+a.sets||3)),reps:String(a.reps||'8–12'),hint:String(a.hint||''),...(isCardioName(a.name)?{level:Number.isFinite(+a.level)?+a.level:5.5,minutes:Number.isFinite(+a.minutes)?+a.minutes:10}:{})}))});for(const p of s.plans){if(Array.isArray(p.items)&&!p.items.some(a=>isTreadmill(a.name)))p.items.unshift(treadmillItem());}await G().save();show();alert('Trainingspläne importiert.')}catch(err){alert('Planimport fehlgeschlagen: '+err.message)}e.target.value=''};const graphBox=document.createElement('div');graphBox.id='gl-graph';$('#progress').querySelector('.chart-wrap').after(graphBox);$('#progress').querySelector('.chart-wrap').style.display='none';$('#progress .seg').style.display='none';$('#progressExercise').addEventListener('change',()=>setTimeout(graph,30));document.querySelector('[data-nav="progress"]').addEventListener('click',()=>setTimeout(graph,50));new MutationObserver(live).observe($('#workoutExercises'),{childList:true});live();show();}
 document.addEventListener('gymlog-ready',boot,{once:true});if(G()?.ready)boot();
 })();
