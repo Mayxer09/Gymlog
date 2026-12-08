@@ -393,27 +393,13 @@ function renderHistory(){
     <div class="row between">
       <div><b>${fmtDate(w.start)}</b><div class="workout-meta">${durationLabel(w)}</div></div>
       <div class="row">
-        <button class="xbtn" title="Trainingsdauer korrigieren" aria-label="Trainingsdauer korrigieren" data-edit-duration="${w.id}">✎</button>
+        <button class="gl-history-edit-open" type="button" data-history-edit="${esc(w.id)}" aria-label="Training vom ${fmtDate(w.start)} bearbeiten"><span aria-hidden="true">✎</span> Bearbeiten</button>
         <button class="xbtn" title="Training löschen" aria-label="Training löschen" data-delete-workout="${w.id}">✕</button>
       </div>
     </div>
     ${(w.entries||[]).map(e=>{const ex=sessionExercise(e);return `<div class="exercise-summary"><b>${esc(ex.name)}</b><div class="muted">${e.sets.map(set=>setLabel(set,ex)).join(' · ')}</div>${e.note?`<div class="small">Gerät: ${esc(e.note)}</div>`:''}</div>`}).join('')}
     ${w.note?`<div class="previous">${esc(w.note)}</div>`:''}
   </div>`).join(''):'<div class="empty">Noch kein Training gespeichert.</div>';
-  $$('[data-edit-duration]').forEach(button=>button.onclick=async()=>{
-    const w=state.workouts.find(w=>w.id===button.dataset.editDuration);
-    if(!w)return;
-    const defaultMinutes=String(Math.max(1,Math.round(durationMs(w)/60000)));
-    const input=prompt('Wie lange hast du tatsächlich trainiert? Minuten eingeben (1–600). Leer lassen, um die automatische Zeit wiederherzustellen.',defaultMinutes);
-    if(input===null)return;
-    if(input.trim()==='')delete w.durationMinutes;
-    else{
-      const minutes=parseDurationMinutes(input);
-      if(minutes===null){toast('Bitte ganze Minuten von 1 bis 600 eingeben');return}
-      w.durationMinutes=minutes;
-    }
-    await save();renderAll();toast('Trainingsdauer aktualisiert');
-  });
   $$('[data-delete-workout]').forEach(button=>button.onclick=()=>{
     if(confirm('Dieses Training aus dem Verlauf löschen?')){
       state.workouts=state.workouts.filter(w=>w.id!==button.dataset.deleteWorkout);
@@ -579,5 +565,6 @@ load().then(()=>{window.GymLogBridge.ready=true;document.dispatchEvent(new Event
   <script src="gym-exercise-media.js?v=20261208" defer></script>
   <script src="gym-enhancements.js?v=20261208-2" defer></script>
   <script src="gym-nutrition.js?v=20261201-2" defer></script>
+  <script src="gym-history-editor.js?v=20261208" defer></script>
 </body>
 </html>
