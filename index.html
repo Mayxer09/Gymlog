@@ -423,11 +423,46 @@ function drawChart(data,metric){const c=$('#progressChart'),ctx=c.getContext('2d
 function renderSettings(){$('#bodyWeight').value=state.settings.bodyWeight??'';renderManageExercises();setInstallHelp()}
 $('#saveSettingsBtn').onclick=()=>{state.settings.bodyWeight=$('#bodyWeight').value===''?null:+$('#bodyWeight').value;save();toast('Einstellungen gespeichert')};
 $('#manageExercisesBtn').onclick=()=>{$('#manageExercisesModal').classList.add('open');renderManageExercises()};
-function renderManageExercises(){$('#manageExercisesList').innerHTML=state.exercises.length?state.exercises.filter(e=>!e.archivedAlias).slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(e=>`<div class="card" style="padding:12px"><div class="row between"><div><b>${esc(e.name)}</b><div class="small">${e.type==='cardio'?'Cardio · Stufe / Minuten':(e.type==='bodyweight'?'Körpergewicht':'Gewicht')+' · '+e.repMin+'–'+e.repMax+' Wdh.'}${e.unilateral?' · L/R':''}<br>${esc(window.GymExerciseCatalog?.find(e.name)?.primary||e.primaryMuscles||'')}</div></div><div class="row"><button class="xbtn" data-edit-ex="${e.id}">✎</button><button class="xbtn" data-del-ex="${e.id}">✕</button></div></div></div>`).join(''):'<div class="empty">Keine Übungen vorhanden.</div>';$$('[data-edit-ex]').forEach(b=>b.onclick=()=>openExerciseForm(b.dataset.editEx));$$('[data-del-ex]').forEach(b=>b.onclick=()=>{const used=state.workouts.some(w=>w.entries.some(en=>en.exerciseId===b.dataset.delEx));if(used){toast('Übung ist im Verlauf und kann nicht gelöscht werden');return}if(confirm('Übung löschen?')){state.exercises=state.exercises.filter(e=>e.id!==b.dataset.delEx);save();renderManageExercises();renderAll()}})}
+function renderManageExercises(){
+ const select=$('#manageExerciseCategory'),group=select?.value||'Alle';
+ const items=state.exercises.filter(e=>!e.archivedAlias&&(group==='Alle'||window.GymExerciseMedia?.meta(e.name)?.group===group));
+ $('#manageExercisesList').innerHTML=items.length?items.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(e=>{
+  const meta=window.GymExerciseMedia?.meta(e.name),image=window.GymExerciseMedia?.picture(e.name)||'';
+  return `<div class="card gl-manage-ex"><div class="row between"><div class="row"><div class="gl-manage-thumb">${image}</div><div class="gl-manage-text"><b>${esc(e.name)}</b><div class="small">${esc(meta?.group||'Sonstiges')} · ${esc(meta?.primary||'')}</div></div></div><div class="row"><button class="xbtn" data-edit-ex="${esc(e.id)}">✎</button><button class="xbtn" data-del-ex="${esc(e.id)}">✕</button></div></div></div>`;
+ }).join(''):'<div class="empty">Keine Übungen in dieser Kategorie.</div>';
+ $$('[data-edit-ex]').forEach(b=>b.onclick=()=>openExerciseForm(b.dataset.editEx));
+ $$('[data-del-ex]').forEach(b=>b.onclick=()=>{
+  if(state.workouts.some(w=>w.entries.some(en=>en.exerciseId===b.dataset.delEx))){toast('Übung wird im Verlauf verwendet und kann nicht gelöscht werden');return;}
+  if(confirm('Übung löschen?')){state.exercises=state.exercises.filter(e=>e.id!==b.dataset.delEx);save();renderManageExercises();renderAll();}
+ });
+ if(select)select.onchange=renderManageExercises;
+}
 $('#newExerciseBtn').onclick=()=>openExerciseForm();
-function openExerciseForm(id=null){const e=id?exerciseById(id):null;$('#exerciseFormTitle').textContent=e?'Übung bearbeiten':'Neue Übung';$('#exerciseEditId').value=e?.id||'';$('#exerciseName').value=e?.name||'';$('#exerciseType').value=e?.type||'weight';$('#repMin').value=e?.repMin??8;$('#repMax').value=e?.repMax??12;$('#exerciseUnilateral').checked=!!e?.unilateral;$('#exerciseFormModal').classList.add('open')}
-$('#saveExerciseBtn').onclick=()=>{const name=$('#exerciseName').value.trim(),min=+$(' #repMin'.trim()).value,max=+$(' #repMax'.trim()).value;if(!name){toast('Name fehlt');return}if(min<1||max<min){toast('Zielbereich prüfen');return}const id=$('#exerciseEditId').value;const canonical=window.GymExerciseCatalog?.canonical(name)||name;if(!id&&state.exercises.some(e=>e.name.toLowerCase()===canonical.toLowerCase())){toast('Übung existiert bereits. Einseitig im Training auswählbar.');return}const data={...(id?exerciseById(id):{}),id:id||uid(),name,type:$('#exerciseType').value,repMin:min,repMax:max,unilateral:$('#exerciseUnilateral').checked};if(id){const i=state.exercises.findIndex(e=>e.id===id);state.exercises[i]=data}else state.exercises.push(data);save();close('exerciseFormModal');renderManageExercises();renderAll();if(state.activeWorkout)openExercisePicker();toast('Übung gespeichert')};
-
+let exerciseImageCandidate=null;
+function renderExerciseImagePreview(){
+ const id=$('#exerciseEditId').value,name=$('#exerciseName').value.trim(),existing=id?exerciseById(id):null;
+ const photo=exerciseImageCandidate===null?existing?.imageData:exerciseImageCandidate;
+ const container=$('#exerciseImagePreview');
+ if(photo&&window.GymExerciseMedia?.validImage(photo)){const img=document.createElement('img');img.src=photo;img.alt='Vorschau des eigenen Übungsbilds';container.replaceChildren(img);}
+ else if(exerciseImageCandidate==='')container.textContent='Eigenes Bild entfernt. Nach Speichern erscheint wieder die Standardzeichnung.';
+ else container.innerHTML=window.GymExerciseCatalog?.svg(name)||'<span class="small">Standardillustration</span>';
+}
+function openExerciseForm(id=null){
+ const e=id?exerciseById(id):null,meta=e?window.GymExerciseMedia?.meta(e.name):null;
+ exerciseImageCandidate=null;
+ $('#exerciseImageFile').value='';
+ $('#exerciseFormTitle').textContent=e?'Übung bearbeiten':'Neue Übung';
+ $('#exerciseEditId').value=e?.id||'';
+ $('#exerciseName').value=e?.name||'';
+ $('#exerciseType').value=e?.type||'weight';
+ $('#exerciseCategory').value=e?.muscleGroup||meta?.group||'Sonstiges';
+ $('#exercisePrimaryMuscles').value=e?.primaryMuscles||meta?.primary||'';
+ $('#exerciseSecondaryMuscles').value=e?.secondaryMuscles||meta?.secondary||'';
+ $('#exerciseTip').value=e?.exerciseTip||meta?.tip||'';
+ $('#repMin').value=e?.repMin??8;$('#repMax').value=e?.repMax??12;
+ $('#exerciseUnilateral').checked=!!e?.unilateral;
+ renderExerciseImagePreview();$('#exerciseFormModal').classList.add('open');
+}
 function download(name,type,text){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('#exportJsonBtn').onclick=()=>download('gymlog-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json',JSON.stringify(state,null,2));
 $('#exportCsvBtn').onclick=function exportCsv(){
