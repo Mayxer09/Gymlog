@@ -226,7 +226,7 @@ function startTimer(){clearInterval(timerHandle);const tick=()=>{if(!state.activ
 function renderWorkoutEntries(){const w=state.activeWorkout;if(!w)return;$('#workoutExercises').innerHTML=w.entries.length?w.entries.map(entryHtml).join(''):'<div class="empty" style="margin-bottom:12px">Füge deine erste Übung hinzu.</div>';bindEntryEvents()}
 function sessionExercise(entry){
  const ex=state.exercises.find(x=>x.id===entry.exerciseId)||entry.exerciseSnapshot||{id:entry.exerciseId,name:'Unbekannte Übung',type:'weight',repMin:8,repMax:12,unilateral:false};
- return {...ex,unilateral:entry.unilateral??ex.unilateral??false};
+ return {...ex,name:window.GymExerciseCatalog?.canonical(ex.name)||ex.name,unilateral:entry.unilateral??ex.unilateral??false};
 }
 function entryHtml(entry,idx){
  const ex=sessionExercise(entry),prev=getPreviousPerformance(ex.id,wStart(),ex.unilateral),prevEx=prev?sessionExercise(prev):ex;
