@@ -65,7 +65,7 @@ const catalog=new Map(list.map(x=>[normalize(x.name),x]));
 function find(name){const key=normalize(canonical(name));return catalog.get(key)||{name:String(name),group:'Individuell',primary:'Selbst definieren',secondary:'—',tip:'Kontrolliert trainieren und Einstellungen notieren.',pose:'stand',equip:'body',alternative:''}}
 function svg(name){
  const e=find(name),group=e.group,pose=e.pose;
- const color='#fb637e',base='#d9d2d6',equipment='#827681',line='#f6edf1';
+ const color='#ff536b',base='#dce1e7',equipment='#808995',line='#f6edf1';
  const sitting=['seated','seatpull','seatpush','legpress','legextension','legcurl','crunch'].includes(pose);
  const lying=['lying','incline','pushup'].includes(pose);
  const bend=pose==='bendrow';
@@ -104,12 +104,12 @@ function svg(name){
   pose==='overhead'?'<path d="M112 22v-14m-5 6 5-6 5 6"/>':
   '<path d="M157 134h13m-5-5 5 5-5 5"/>';
  return '<svg viewBox="0 0 200 146" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+escape(e.name)+' – schematische Übung">'
- +'<rect width="200" height="146" rx="15" fill="#21121a"/><rect x="7" y="7" width="186" height="132" rx="11" fill="#2e1a25" opacity=".55"/>'
+ +'<rect width="200" height="146" rx="15" fill="#15191f"/><rect x="7" y="7" width="186" height="132" rx="11" fill="#262c34" opacity=".8"/>'
  +'<g fill="none" stroke="'+equipment+'" stroke-linecap="round" stroke-width="4">'+equip+bench+'</g>'
  +'<g fill="none" stroke="'+base+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">'+head+body+'</g>'
  +'<g fill="'+color+'" opacity=".92">'+focus+'</g>'
  +'<g fill="none" stroke="'+line+'" stroke-width="2.5" stroke-linecap="round">'+motion+'</g>'
- +'<text x="12" y="20" font-size="10" font-family="system-ui" font-weight="700" fill="#ffcbd4">'+escape(e.group)+'</text></svg>';
+ +'<text x="12" y="20" font-size="10" font-family="system-ui" font-weight="700" fill="#ffb0bd">'+escape(e.group)+'</text></svg>';
 }
 window.GymExerciseCatalog={list,find,canonical,svg,normalize};
 })();
