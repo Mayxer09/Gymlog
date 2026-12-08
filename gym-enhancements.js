@@ -73,6 +73,63 @@ function state(){
   }
   s.settings.exerciseLibraryV3=true;changed=true;
  }
+ if(!s.settings.exerciseLibraryV4&&catalog){
+  const usage=id=>s.workouts.reduce((n,w)=>n+(w.entries||[]).filter(e=>e.exerciseId===id).length,0)
+    +(s.activeWorkout?.entries||[]).filter(e=>e.exerciseId===id).length;
+  for(const item of catalog.list){
+   const desiredType=item.group==='Cardio'?'cardio':null;
+   const matches=s.exercises.filter(e=>norm(catalog.canonical(e.name))===norm(item.name));
+   const compatible=matches.filter(e=>!desiredType||e.type===desiredType);
+   compatible.sort((a,b)=>usage(b.id)-usage(a.id)
+     ||Number(norm(b.name)===norm(item.name))-Number(norm(a.name)===norm(item.name)));
+   let primary=compatible[0];
+   if(!primary){
+    primary={id:uid(),name:item.name,type:desiredType||'weight',repMin:8,repMax:12,unilateral:false};
+    s.exercises.push(primary);
+   }
+   primary.name=item.name;
+   primary.archivedAlias=false;
+   primary.muscleGroup=item.group;
+   primary.primaryMuscles=primary.primaryMuscles||item.primary;
+   primary.secondaryMuscles=primary.secondaryMuscles||item.secondary;
+   for(const duplicate of matches)if(duplicate.id!==primary.id)duplicate.archivedAlias=true;
+  }
+  for(const plan of s.plans){
+   if(!Array.isArray(plan.items))plan.items=[];
+   const seen=new Set(),out=[];
+   for(const entry of plan.items){
+    const old=entry.name||'',canonical=catalog.canonical(old);
+    if(/einarmig|einseitig|einbeinig/i.test(old))entry.unilateral=true;
+    entry.name=canonical;
+    const key=norm(canonical);
+    if(seen.has(key))continue;
+    seen.add(key);out.push(entry);
+   }
+   plan.items=out;
+   const planLetter=/^Plan ([ABC])\b/i.exec(plan.name||'')?.[1]?.toUpperCase();
+   const preset=presets.find(p=>p.name.startsWith('Plan '+planLetter+' '));
+   if(preset){
+    for(const row of preset.items){
+     const name=catalog.canonical(row[0]),key=norm(name);
+     if(seen.has(key))continue;
+     plan.items.push({name,sets:row[1],reps:row[2],hint:row[3],
+      unilateral:planLetter==='B'&&name==='Rudern Maschine'});
+     seen.add(key);
+    }
+   }
+   let treadmill=plan.items.find(e=>isTreadmill(e.name));
+   if(!treadmill)treadmill=treadmillItem();
+   treadmill.name='Laufband';treadmill.sets=1;
+   if(!Number.isFinite(+treadmill.level))treadmill.level=5.5;
+   if(!Number.isFinite(+treadmill.minutes)||+treadmill.minutes<=0)treadmill.minutes=10;
+   plan.items=[treadmill,...plan.items.filter(e=>!isTreadmill(e.name))];
+   if(planLetter==='B'){
+    const row=plan.items.find(e=>e.name==='Rudern Maschine');
+    if(row&&row.unilateral==null)row.unilateral=true;
+   }
+  }
+  s.settings.exerciseLibraryV4=true;changed=true;
+ }
  if(changed)G().save();
  return s;
 }
