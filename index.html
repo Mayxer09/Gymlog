@@ -175,6 +175,19 @@ const fmtKg=n=>Number.isFinite(+n)?(+n).toLocaleString('de-CH',{maximumFractionD
 const fmtDate=iso=>new Date(iso).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'});
 const fmtDateShort=iso=>new Date(iso).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit'});
 const fmtDur=ms=>{let m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+function durationMs(w){
+  if(w.durationMinutes!=null&&Number.isFinite(+w.durationMinutes)&&+w.durationMinutes>0)return +w.durationMinutes*60000;
+  const start=new Date(w.start).getTime(),end=new Date(w.end||w.start).getTime();
+  return Number.isFinite(start)&&Number.isFinite(end)?Math.max(0,end-start):0;
+}
+function durationLabel(w){
+  return fmtDur(durationMs(w))+(w.durationMinutes!=null?' · korrigiert':'');
+}
+function parseDurationMinutes(value){
+  if(!/^\d{1,4}$/.test(String(value).trim()))return null;
+  const minutes=Number(value);
+  return Number.isInteger(minutes)&&minutes>=1&&minutes<=600?minutes:null;
+}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -204,7 +217,7 @@ function renderHome(){
  $('#statWorkouts').textContent=state.workouts.length;const now=new Date(), monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((now.getDay()+6)%7));$('#statWeek').textContent=state.workouts.filter(w=>new Date(w.start)>=monday).length;$('#statExercises').textContent=state.exercises.length;$('#statPRs').textContent=state.totalPRs||0;
  const list=state.workouts.slice().sort((a,b)=>new Date(b.start)-new Date(a.start)).slice(0,3);$('#recentList').innerHTML=list.length?list.map(workoutCard).join(''):'<div class="empty">Noch kein Training gespeichert.</div>';
 }
-function workoutCard(w){const ex=w.entries?.length||0;const sets=(w.entries||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>s.done).length,0);return `<div class="card workout-item"><div><b>${fmtDate(w.start)}</b><div class="workout-meta">${ex} Übungen · ${sets} Sätze · ${fmtDur((new Date(w.end||w.start)-new Date(w.start)))}</div></div><span class="tag">Training</span></div>`}
+function workoutCard(w){const ex=w.entries?.length||0;const sets=(w.entries||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>s.done).length,0);return `<div class="card workout-item"><div><b>${fmtDate(w.start)}</b><div class="workout-meta">${ex} Übungen · ${sets} Sätze · ${durationLabel(w)}</div></div><span class="tag">Training</span></div>`}
 
 $('#startBtn').addEventListener('click',()=>{if(!state.activeWorkout){state.activeWorkout={id:uid(),start:new Date().toISOString(),entries:[],note:''};save()}renderWorkout();nav('workout')});
 function renderWorkout(){const w=state.activeWorkout;if(!w){$('#workoutExercises').innerHTML='';clearInterval(timerHandle);return}$('#workoutNote').value=w.note||'';renderWorkoutEntries();startTimer()}
@@ -235,7 +248,28 @@ function openExercisePicker(){const used=new Set(state.activeWorkout?.entries.ma
 $('#newExerciseFromPicker').onclick=()=>{close('exercisePickerModal');openExerciseForm()};
 function close(id){$('#'+id).classList.remove('open')}
 
-$('#finishWorkoutBtn').onclick=()=>{const w=state.activeWorkout;if(!w)return;const completedSets=w.entries.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0);if(completedSets===0){toast('Noch kein Satz abgeschlossen');return}if(!confirm('Training abschliessen und speichern?'))return;w.end=new Date().toISOString();w.entries=w.entries.filter(e=>e.sets.some(s=>s.done));w.entries.forEach(e=>e.sets=e.sets.filter(s=>s.done));state.workouts.push(w);state.activeWorkout=null;save();renderAll();clearInterval(timerHandle);nav('home');toast('Training gespeichert')};
+$('#finishWorkoutBtn').onclick=()=>{
+  const w=state.activeWorkout;
+  if(!w)return;
+  const completedSets=w.entries.reduce((n,e)=>n+e.sets.filter(set=>set.done).length,0);
+  if(completedSets===0){toast('Noch kein Satz abgeschlossen');return}
+  if(!confirm('Training abschliessen und speichern?'))return;
+  const elapsed=Math.max(1,Math.round((Date.now()-new Date(w.start).getTime())/60000));
+  if(elapsed>=120){
+    const answer=prompt('Das Training läuft seit '+fmtDur(elapsed*60000)+'. Falls du vergessen hast, es zu beenden: Wie viele Minuten hast du tatsächlich trainiert? (Abbrechen = angezeigte Zeit übernehmen)',String(elapsed));
+    if(answer!==null){
+      const minutes=parseDurationMinutes(answer);
+      if(minutes===null){toast('Bitte ganze Minuten von 1 bis 600 eingeben');return}
+      w.durationMinutes=minutes;
+    }
+  }
+  w.end=new Date().toISOString();
+  w.entries=w.entries.filter(e=>e.sets.some(set=>set.done));
+  w.entries.forEach(e=>e.sets=e.sets.filter(set=>set.done));
+  state.workouts.push(w);
+  state.activeWorkout=null;
+  save();renderAll();clearInterval(timerHandle);nav('home');toast('Training gespeichert');
+};
 $('#cancelWorkoutBtn').onclick=()=>{if(!state.activeWorkout)return;if(confirm('Aktuelles Training wirklich verwerfen?')){state.activeWorkout=null;save();clearInterval(timerHandle);renderAll();nav('home')}};
 
 function exerciseById(id){return state.exercises.find(e=>e.id===id)}
@@ -248,7 +282,40 @@ function setLabel(s,ex){if(ex.type==='cardio')return `Stufe ${s.level??'–'} ·
 function getPreviousPerformance(exId,beforeIso){return state.workouts.filter(w=>new Date(w.start)<new Date(beforeIso)).sort((a,b)=>new Date(b.start)-new Date(a.start)).map(w=>w.entries.find(e=>e.exerciseId===exId)).find(Boolean)||null}
 function getHistoricalBestE1RM(exId,beforeIso){const ex=exerciseById(exId)||state.workouts.flatMap(w=>w.entries).find(e=>e.exerciseId===exId)?.exerciseSnapshot;if(!ex)return 0;let best=0;state.workouts.filter(w=>new Date(w.start)<new Date(beforeIso)).forEach(w=>{const e=w.entries.find(x=>x.exerciseId===exId);(e?.sets||[]).forEach(s=>best=Math.max(best,calcE1RM(s,ex)))});return best}
 
-function renderHistory(){const list=state.workouts.slice().sort((a,b)=>new Date(b.start)-new Date(a.start));$('#historyList').innerHTML=list.length?list.map(w=>`<div class="card history-workout"><div class="row between"><div><b>${fmtDate(w.start)}</b><div class="workout-meta">${fmtDur(new Date(w.end)-new Date(w.start))}</div></div><button class="xbtn" data-delete-workout="${w.id}">✕</button></div>${(w.entries||[]).map(e=>{const ex=exerciseById(e.exerciseId)||e.exerciseSnapshot;return `<div class="exercise-summary"><b>${esc(ex.name)}</b><div class="muted">${e.sets.map(s=>setLabel(s,ex)).join(' · ')}</div></div>`}).join('')}${w.note?`<div class="previous">${esc(w.note)}</div>`:''}</div>`).join(''):'<div class="empty">Noch kein Training gespeichert.</div>';$$('[data-delete-workout]').forEach(b=>b.onclick=()=>{if(confirm('Dieses Training aus dem Verlauf löschen?')){state.workouts=state.workouts.filter(w=>w.id!==b.dataset.deleteWorkout);save();renderAll();renderHistory()}})}
+function renderHistory(){
+  const list=state.workouts.slice().sort((a,b)=>new Date(b.start)-new Date(a.start));
+  $('#historyList').innerHTML=list.length?list.map(w=>`<div class="card history-workout">
+    <div class="row between">
+      <div><b>${fmtDate(w.start)}</b><div class="workout-meta">${durationLabel(w)}</div></div>
+      <div class="row">
+        <button class="xbtn" title="Trainingsdauer korrigieren" aria-label="Trainingsdauer korrigieren" data-edit-duration="${w.id}">✎</button>
+        <button class="xbtn" title="Training löschen" aria-label="Training löschen" data-delete-workout="${w.id}">✕</button>
+      </div>
+    </div>
+    ${(w.entries||[]).map(e=>{const ex=exerciseById(e.exerciseId)||e.exerciseSnapshot;return `<div class="exercise-summary"><b>${esc(ex.name)}</b><div class="muted">${e.sets.map(set=>setLabel(set,ex)).join(' · ')}</div></div>`}).join('')}
+    ${w.note?`<div class="previous">${esc(w.note)}</div>`:''}
+  </div>`).join(''):'<div class="empty">Noch kein Training gespeichert.</div>';
+  $$('[data-edit-duration]').forEach(button=>button.onclick=async()=>{
+    const w=state.workouts.find(w=>w.id===button.dataset.editDuration);
+    if(!w)return;
+    const defaultMinutes=String(Math.max(1,Math.round(durationMs(w)/60000)));
+    const input=prompt('Wie lange hast du tatsächlich trainiert? Minuten eingeben (1–600). Leer lassen, um die automatische Zeit wiederherzustellen.',defaultMinutes);
+    if(input===null)return;
+    if(input.trim()==='')delete w.durationMinutes;
+    else{
+      const minutes=parseDurationMinutes(input);
+      if(minutes===null){toast('Bitte ganze Minuten von 1 bis 600 eingeben');return}
+      w.durationMinutes=minutes;
+    }
+    await save();renderAll();toast('Trainingsdauer aktualisiert');
+  });
+  $$('[data-delete-workout]').forEach(button=>button.onclick=()=>{
+    if(confirm('Dieses Training aus dem Verlauf löschen?')){
+      state.workouts=state.workouts.filter(w=>w.id!==button.dataset.deleteWorkout);
+      save();renderAll();renderHistory();
+    }
+  });
+}
 
 function fillProgressSelect(){const sel=$('#progressExercise');const used=[...new Set(state.workouts.flatMap(w=>w.entries.map(e=>e.exerciseId)))];const options=state.exercises.filter(e=>used.includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name,'de'));const prev=sel.value;sel.innerHTML=options.length?options.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join(''):'<option value="">Noch keine Daten</option>';if(options.some(e=>e.id===prev))sel.value=prev}
 $('#progressExercise').onchange=renderProgress;$$('[data-metric]').forEach(b=>b.onclick=()=>{$$('[data-metric]').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentMetric=b.dataset.metric;renderProgress()});
