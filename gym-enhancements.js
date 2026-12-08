@@ -58,6 +58,20 @@ function state(){
   }
   s.settings.exerciseLibraryV2=true;changed=true;
  }
+ if(!s.settings.exerciseLibraryV3&&catalog){
+  for(const item of catalog.list){
+   let ex=s.exercises.find(e=>norm(e.name)===norm(item.name));
+   if(!ex){
+    ex={id:uid(),name:item.name,type:item.group==='Cardio'?'cardio':'weight',repMin:8,repMax:12,unilateral:false,muscleGroup:item.group,primaryMuscles:item.primary,secondaryMuscles:item.secondary};
+    s.exercises.push(ex);
+   }else{
+    ex.muscleGroup=ex.muscleGroup||item.group;
+    ex.primaryMuscles=ex.primaryMuscles||item.primary;
+    ex.secondaryMuscles=ex.secondaryMuscles||item.secondary;
+   }
+  }
+  s.settings.exerciseLibraryV3=true;changed=true;
+ }
  if(changed)G().save();
  return s;
 }
@@ -77,9 +91,7 @@ function ensure(name){
  }
  return ex;
 }
-function illustration(name){
- return catalog?.svg(name)||'<svg viewBox="0 0 200 146" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="146" rx="15" fill="#21121a"/><text x="100" y="75" text-anchor="middle" fill="white">Übung</text></svg>';
-}
+function illustration(name){return window.GymExerciseMedia?.picture(name)||catalog?.svg(name)||'';}
 function guide(name){
  const meta=catalog?.find(name)||{name,primary:'Individuell',secondary:'—',tip:'Kontrolliert trainieren und Einstellungen notieren.'};
  const modal=document.createElement('div');modal.className='gl-overlay';
